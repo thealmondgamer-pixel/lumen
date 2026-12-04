@@ -33,4 +33,4 @@ sysinfo = { version = "0.40.5", default-features = false, features = ["system"] 
 tempfile = "3.27.0"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Power"] }
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Power", "Win32_Graphics_Gdi"] }

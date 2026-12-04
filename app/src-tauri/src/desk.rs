@@ -87,21 +87,19 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
     let size = window.outer_size()?;
     let all = displays(app);
     let saved = crate::config(app).desk.player_place;
-    let at = saved
-        .and_then(|place| restore(&place, &all))
-        .or_else(|| {
-            main_display(app).map(|main| {
-                // The stage is a whole scene, so it goes in the middle of the screen.
-                if chosen == "stage" {
-                    PhysicalPosition::new(
-                        main.x + (main.width as i32 - size.width as i32) / 2,
-                        main.y + (main.height as i32 - size.height as i32) / 2,
-                    )
-                } else {
-                    default_place(&main, size.width, size.height)
-                }
-            })
-        });
+    let at = saved.and_then(|place| restore(&place, &all)).or_else(|| {
+        main_display(app).map(|main| {
+            // The stage is a whole scene, so it goes in the middle of the screen.
+            if chosen == "stage" {
+                PhysicalPosition::new(
+                    main.x + (main.width as i32 - size.width as i32) / 2,
+                    main.y + (main.height as i32 - size.height as i32) / 2,
+                )
+            } else {
+                default_place(&main, size.width, size.height)
+            }
+        })
+    });
     if let Some(at) = at {
         window.set_position(at)?;
     }

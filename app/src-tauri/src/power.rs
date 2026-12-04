@@ -103,25 +103,75 @@ fn measure() -> PowerState {
     use windows::Win32::{
         System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS},
         UI::Shell::{
-            QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
-            SHQueryUserNotificationState,
+            QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState,
         },
     };
     let mut status = SYSTEM_POWER_STATUS::default();
     // SAFETY: both calls only write to the values passed in.
     let on_battery =
         unsafe { GetSystemPowerStatus(&mut status) }.is_ok() && status.ACLineStatus == 0;
-    let fullscreen = unsafe { SHQueryUserNotificationState() }.is_ok_and(|state| {
-        [
-            QUNS_BUSY,
-            QUNS_RUNNING_D3D_FULL_SCREEN,
-            QUNS_PRESENTATION_MODE,
-        ]
-        .contains(&state)
-    });
+    // Windows' "busy" answer flips on and off with no full-screen app open, so it is not used.
+    let exclusive = unsafe { SHQueryUserNotificationState() }
+        .is_ok_and(|state| [QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE].contains(&state));
     PowerState {
         on_battery,
-        fullscreen,
+        fullscreen: exclusive || front_fills_screen(),
+    }
+}
+
+/// True when the window in front covers its whole display, like a game or a full-screen video.
+/// Lumen's own windows, the desktop, the taskbar and maximized windows do not count.
+#[cfg(windows)]
+fn front_fills_screen() -> bool {
+    use windows::Win32::{
+        Foundation::RECT,
+        Graphics::Gdi::{
+            GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
+        },
+        UI::WindowsAndMessaging::{
+            GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsZoomed,
+        },
+    };
+    // SAFETY: plain Win32 calls on the front window; a stale handle only makes a call fail.
+    unsafe {
+        let window = GetForegroundWindow();
+        if window.is_invalid() || IsZoomed(window).as_bool() {
+            return false;
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(window, Some(&raw mut pid));
+        if pid == std::process::id() {
+            return false;
+        }
+        let mut class = [0u16; 64];
+        let length = usize::try_from(GetClassNameW(window, &mut class)).unwrap_or(0);
+        let class = String::from_utf16_lossy(&class[..length]);
+        if [
+            "Progman",
+            "WorkerW",
+            "Shell_TrayWnd",
+            "Shell_SecondaryTrayWnd",
+        ]
+        .contains(&class.as_str())
+        {
+            return false;
+        }
+        let mut rect = RECT::default();
+        let mut info = MONITORINFO {
+            cbSize: u32::try_from(size_of::<MONITORINFO>()).unwrap_or(0),
+            ..Default::default()
+        };
+        let monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
+        if GetWindowRect(window, &raw mut rect).is_err()
+            || !GetMonitorInfoW(monitor, &raw mut info).as_bool()
+        {
+            return false;
+        }
+        let screen = info.rcMonitor;
+        rect.left <= screen.left
+            && rect.top <= screen.top
+            && rect.right >= screen.right
+            && rect.bottom >= screen.bottom
     }
 }
 
