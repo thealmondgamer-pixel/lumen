@@ -1,7 +1,7 @@
 //! Follows the music and holds the one shared copy of the current song.
 
 use crate::config::Source;
-use media_sources::{Command, MediaSource, NowPlaying, fake::Fake};
+use media_sources::{Command, MediaSource, NowPlaying, browser::Bridge, fake::Fake};
 use palette::Rgb;
 use std::{
     path::PathBuf,
@@ -136,6 +136,16 @@ fn open_source() -> Result<Box<dyn MediaSource>, media_sources::Error> {
     }
 }
 
+/// Picks the browser tab or the system player. `true` means the browser.
+fn use_browser(source: Source, system: Option<&NowPlaying>, browser: Option<&NowPlaying>) -> bool {
+    match (source, browser) {
+        (_, None) => false,
+        (Source::Browser, Some(_)) => true,
+        (Source::Auto, Some(tab)) => system.is_none_or(|s| tab.is_playing && !s.is_playing),
+        _ => false,
+    }
+}
+
 /// True when the UI cannot work out the new state by itself.
 fn changed(old: Option<&NowPlaying>, new: Option<&NowPlaying>, passed_ms: u64) -> bool {
     let (Some(old), Some(new)) = (old, new) else {
@@ -149,7 +159,7 @@ fn changed(old: Option<&NowPlaying>, new: Option<&NowPlaying>, passed_ms: u64) -
         || new.position_ms.abs_diff(expected) > SEEK_MS
 }
 
-pub fn start(app: AppHandle, commands: Receiver<Command>) {
+pub fn start(app: AppHandle, commands: Receiver<Command>, bridge: Option<Bridge>) {
     thread::spawn(move || {
         let mut source: Option<Box<dyn MediaSource>> = None;
         let mut last_error = String::new();
@@ -166,16 +176,20 @@ pub fn start(app: AppHandle, commands: Receiver<Command>) {
             if source.is_none() {
                 source = open_source().map_err(|e| report(&e)).ok();
             }
-            let song = match source.as_mut() {
-                Some(source) => {
-                    source.prefer(crate::config(&app).source.apps());
+            let chosen = crate::config(&app).source;
+            let system = match source.as_mut() {
+                Some(source) if chosen != Source::Browser => {
+                    source.prefer(chosen.apps());
                     source.now_playing().unwrap_or_else(|error| {
                         report(&error);
                         None
                     })
                 }
-                None => None,
+                _ => None,
             };
+            let browser = bridge.as_ref().and_then(Bridge::now_playing);
+            let from_browser = use_browser(chosen, system.as_ref(), browser.as_ref());
+            let song = if from_browser { browser } else { system };
             app.state::<Player>().set(song.clone());
             let passed = announced_at.elapsed().as_millis() as u64;
             if changed(announced.as_ref(), song.as_ref(), passed) {
@@ -187,6 +201,12 @@ pub fn start(app: AppHandle, commands: Receiver<Command>) {
             }
             // A button press wakes the loop at once, so the new state shows quickly.
             match commands.recv_timeout(INTERVAL) {
+                Ok(command) if from_browser => {
+                    if let Some(bridge) = &bridge {
+                        bridge.control(command);
+                    }
+                    thread::sleep(Duration::from_millis(300));
+                }
                 Ok(command) => {
                     if let Some(source) = source.as_mut()
                         && let Err(error) = source.control(command)
@@ -234,6 +254,21 @@ mod tests {
             ..old.clone()
         };
         assert!(changed(Some(&old), Some(&covered), 0));
+    }
+
+    #[test]
+    fn picks_browser_or_system() {
+        let song = |is_playing| NowPlaying {
+            is_playing,
+            ..Default::default()
+        };
+        let (on, off) = (song(true), song(false));
+        assert!(use_browser(Source::Browser, Some(&on), Some(&off)));
+        assert!(use_browser(Source::Auto, Some(&off), Some(&on)));
+        assert!(!use_browser(Source::Auto, Some(&on), Some(&on)));
+        assert!(use_browser(Source::Auto, None, Some(&off)));
+        assert!(!use_browser(Source::Spotify, None, Some(&on)));
+        assert!(!use_browser(Source::Browser, Some(&on), None));
     }
 
     #[test]

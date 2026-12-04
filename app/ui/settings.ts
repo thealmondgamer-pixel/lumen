@@ -28,6 +28,7 @@ export interface Config {
   source: Source;
   desk: Desk;
   lyricsOnline: boolean;
+  browserToken: string;
 }
 
 export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';

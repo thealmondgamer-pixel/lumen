@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "Lumen",
+  "version": "0.1.0",
+  "description": "Sends the song playing in this browser to the Lumen desktop app on this computer.",
+  "icons": {
+    "32": "icons/32.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "32": "icons/32.png"
+    }
+  },
+  "background": {
+    "service_worker": "js/background.js"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://soundcloud.com/*",
+    "https://music.apple.com/*",
+    "https://music.amazon.com/*",
+    "https://music.amazon.co.uk/*",
+    "https://music.amazon.de/*",
+    "https://music.amazon.es/*",
+    "https://music.amazon.fr/*",
+    "https://music.amazon.it/*",
+    "https://music.amazon.ca/*",
+    "https://music.amazon.com.mx/*",
+    "https://music.amazon.co.jp/*",
+    "https://music.amazon.com.au/*",
+    "https://music.amazon.com.br/*",
+    "https://music.amazon.in/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*",
+        "https://soundcloud.com/*",
+        "https://music.apple.com/*",
+        "https://music.amazon.com/*",
+        "https://music.amazon.co.uk/*",
+        "https://music.amazon.de/*",
+        "https://music.amazon.es/*",
+        "https://music.amazon.fr/*",
+        "https://music.amazon.it/*",
+        "https://music.amazon.ca/*",
+        "https://music.amazon.com.mx/*",
+        "https://music.amazon.co.jp/*",
+        "https://music.amazon.com.au/*",
+        "https://music.amazon.com.br/*",
+        "https://music.amazon.in/*"
+      ],
+      "js": [
+        "js/page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://music.youtube.com/*",
+        "https://soundcloud.com/*",
+        "https://music.apple.com/*",
+        "https://music.amazon.com/*",
+        "https://music.amazon.co.uk/*",
+        "https://music.amazon.de/*",
+        "https://music.amazon.es/*",
+        "https://music.amazon.fr/*",
+        "https://music.amazon.it/*",
+        "https://music.amazon.ca/*",
+        "https://music.amazon.com.mx/*",
+        "https://music.amazon.co.jp/*",
+        "https://music.amazon.com.au/*",
+        "https://music.amazon.com.br/*",
+        "https://music.amazon.in/*"
+      ],
+      "js": [
+        "js/relay.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

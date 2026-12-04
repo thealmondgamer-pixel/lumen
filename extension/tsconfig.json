@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "rootDir": "src",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "outDir": "dist/js",
+    "types": ["chrome"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

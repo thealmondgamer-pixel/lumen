@@ -39,6 +39,9 @@ pub struct Config {
     /// Look up lyrics on lrclib.net. Sends the artist, title, album and length.
     #[serde(default = "yes")]
     pub lyrics_online: bool,
+    /// The browser extension must send this to connect. Made on first start.
+    #[serde(default)]
+    pub browser_token: String,
 }
 
 fn yes() -> bool {
@@ -228,6 +231,7 @@ impl Default for Config {
             source: Source::Auto,
             desk: Desk::default(),
             lyrics_online: true,
+            browser_token: String::new(),
         }
     }
 }

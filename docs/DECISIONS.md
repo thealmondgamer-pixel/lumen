@@ -28,3 +28,6 @@
 26. **Lyrics order: the song file's own lyrics, then LRCLIB, then LRCLIB's plain text.** Lookups send the artist, title, album and length to lrclib.net. Settings can turn this off. Results are cached as JSON files, including "nothing found". A JSON file per song is simpler than SQLite and enough for now.
 27. **Lyrics are click-through and draw only 4 lines.** Drawing runs at screen rate only while the song plays and the window is visible.
 28. **The timing offset is saved per song** in `lyric-offsets.json` in the app data folder.
+29. **The browser extension talks to Lumen over a WebSocket on 127.0.0.1:47831.** Lumen accepts only extension pages (checked by the `Origin` header) that send the 32-character pairing code first. A web page cannot set that header, so websites cannot connect.
+30. **The extension reads `navigator.mediaSession` and the page's audio or video element, from a script in the page itself.** Next and previous click the site's own buttons. Those selectors are untested on the live sites and may need fixes.
+31. **With source set to Any app, the browser wins only when its tab plays and the system player does not.**

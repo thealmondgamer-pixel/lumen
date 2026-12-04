@@ -94,7 +94,15 @@ fn main() {
             app.manage(AppState(Mutex::new(Store::open(path)?)));
             let (player, commands) = player::Player::new();
             app.manage(player);
-            player::start(app.handle().clone(), commands);
+            let mut settings = config(app.handle());
+            if settings.browser_token.is_empty() {
+                settings.browser_token = media_sources::browser::new_token();
+                app.state::<AppState>().store().save(settings.clone())?;
+            }
+            let bridge = media_sources::browser::Bridge::start(settings.browser_token)
+                .inspect_err(|e| eprintln!("browser extension bridge is off: {e}"))
+                .ok();
+            player::start(app.handle().clone(), commands, bridge);
             lyrics::start(app.handle().clone());
             desk::start(app.handle().clone());
             overlay::start(app.handle().clone());

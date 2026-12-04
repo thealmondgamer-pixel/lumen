@@ -33,6 +33,12 @@
       {/each}
     </select>
   </label>
+  {#if config.source === 'browser' || config.source === 'auto'}
+    <label>
+      <span>{tr('browser.token')}</span>
+      <input class="token" readonly value={config.browserToken} onfocus={(e) => e.currentTarget.select()} />
+    </label>
+  {/if}
   <label>
     <span>{tr('desk.player')}</span>
     <input
@@ -58,3 +64,12 @@
     />
   </label>
 </section>
+
+<style>
+  .token {
+    font:
+      12px ui-monospace,
+      monospace;
+    width: 18rem;
+  }
+</style>

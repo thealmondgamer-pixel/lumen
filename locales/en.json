@@ -61,5 +61,6 @@
   "lyrics.timing": "Lyrics timing",
   "lyrics.sooner": "Sooner",
   "lyrics.later": "Later",
-  "lyrics.none": "No lyrics for this song"
+  "lyrics.none": "No lyrics for this song",
+  "browser.token": "Browser extension pairing code"
 }

@@ -61,5 +61,6 @@
   "lyrics.timing": "Sincronía de la letra",
   "lyrics.sooner": "Antes",
   "lyrics.later": "Después",
-  "lyrics.none": "No hay letra para esta canción"
+  "lyrics.none": "No hay letra para esta canción",
+  "browser.token": "Código para la extensión del navegador"
 }
