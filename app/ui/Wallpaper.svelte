@@ -136,8 +136,8 @@
     left: 50%;
     width: max(100vw, 177.78vh);
     height: max(100vh, 56.25vw);
-    /* Zoomed in a little, so YouTube's title, logo and side bars fall off the screen. */
-    transform: translate(-50%, -50%) scale(1.35);
+    /* Not zoomed or cropped: YouTube's rules say its title and logo must stay visible. */
+    transform: translate(-50%, -50%);
     border: 0;
     pointer-events: none;
   }

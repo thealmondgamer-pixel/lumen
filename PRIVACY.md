@@ -15,7 +15,7 @@ Lumen goes online for three things only. Each one has its own setting.
 | What | Sent to | What is sent | Setting |
 |---|---|---|---|
 | Lyrics | lrclib.net | Artist, song title, album, song length | "Find lyrics on lrclib.net" |
-| Album covers for the wallpaper | musicbrainz.org, then coverartarchive.org | Artist name | "Find the artist's album covers" |
+| The artist's albums, for the stage's cover flow and the wallpaper (looked up for each new artist) | musicbrainz.org, then coverartarchive.org | Artist name | "Find the artist's album covers" |
 | Music videos for the wallpaper (off until you add a key) | googleapis.com, then youtube-nocookie.com | Artist, song title and your own API key | "YouTube API key for music videos" |
 
 Lyrics are saved on your computer, so each song is looked up once. A web player's cover is downloaded from the address the website gives. Music videos play muted in YouTube's own player, which follows YouTube's privacy rules.

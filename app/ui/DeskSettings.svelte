@@ -96,15 +96,16 @@
       />
     </label>
     <small>{tr('desk.youtubeHelp')}</small>
-    <label>
-      <span>{tr('desk.coversOnline')}</span>
-      <input
-        type="checkbox"
-        checked={config.desk.coversOnline}
-        onchange={(e) => change({ coversOnline: e.currentTarget.checked })}
-      />
-    </label>
   {/if}
+  <!-- The stage's cover flow uses the albums too, so this shows even with the wallpaper off. -->
+  <label>
+    <span>{tr('desk.coversOnline')}</span>
+    <input
+      type="checkbox"
+      checked={config.desk.coversOnline}
+      onchange={(e) => change({ coversOnline: e.currentTarget.checked })}
+    />
+  </label>
 </section>
 
 <style>
