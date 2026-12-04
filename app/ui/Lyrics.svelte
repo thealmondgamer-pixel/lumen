@@ -199,13 +199,21 @@
     white-space: pre;
     animation: wave var(--duration) ease-out both;
   }
-  /* Poster: chunky soft serif words. Fraunces or Cooper are used if installed, else Georgia. */
+  /* Fraunces comes with Lumen (SIL Open Font License, see fonts/Fraunces-OFL.txt). */
+  @font-face {
+    font-family: Fraunces;
+    src: url('./fonts/Fraunces.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  /* Poster: chunky soft serif words, with the soft, wonky shapes of Fraunces turned up. */
   .poster {
     font-family: Fraunces, 'Cooper Black', 'Cooper Std', Georgia, serif;
     font-weight: 900;
     font-variation-settings:
       'SOFT' 100,
-      'WONK' 1;
+      'WONK' 1,
+      'opsz' 144;
     text-shadow: 0 3px 16px rgba(0, 0, 0, 0.5);
   }
   .block {

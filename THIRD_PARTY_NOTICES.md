@@ -10,6 +10,10 @@ The list comes from `cargo metadata` (Windows and macOS builds) and `app/package
 
 Svelte (MIT) is compiled into the pages.
 
+## Fonts
+
+- **Fraunces**, by The Fraunces Project Authors. SIL Open Font License 1.1. Used unchanged for the "Poster" lyrics. The license is in `app/ui/fonts/Fraunces-OFL.txt`. Source: https://github.com/undercasetype/Fraunces
+
 ## Rust crates
 
 ### MIT OR Apache-2.0
