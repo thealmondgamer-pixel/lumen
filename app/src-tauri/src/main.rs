@@ -8,6 +8,7 @@ mod local;
 mod lyrics;
 mod overlay;
 mod player;
+mod shortcuts;
 mod skins;
 mod tray;
 mod wallpaper;
@@ -53,12 +54,18 @@ fn get_settings(app: AppHandle) -> SettingsState {
 
 /// Saves the settings and tells every window and the tray.
 pub(crate) fn save_config(app: &AppHandle, config: Config) -> Result<(), String> {
-    let old = language(app);
+    let before = self::config(app);
+    let config = config.cleaned();
     app.state::<AppState>()
         .store()
-        .save(config.cleaned())
+        .save(config.clone())
         .map_err(|e| e.to_string())?;
-    tray::refresh(app, old != language(app)).map_err(|e| e.to_string())?;
+    if before.shortcuts != config.shortcuts {
+        shortcuts::apply(app, &config);
+    }
+    shortcuts::apply_login(app, &before, &config);
+    let language_changed = i18n::resolve(before.language) != i18n::resolve(config.language);
+    tray::refresh(app, language_changed).map_err(|e| e.to_string())?;
     app.emit("settings", get_settings(app.clone()))
         .map_err(|e| e.to_string())
 }
@@ -69,7 +76,7 @@ fn set_config(app: AppHandle, config: Config) -> Result<(), String> {
 }
 
 fn main() {
-    let app = tauri::Builder::default()
+    let app = shortcuts::plugins(tauri::Builder::default())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -118,6 +125,8 @@ fn main() {
             overlay::start(app.handle().clone());
             audio::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;
+            tray::start(app.handle().clone());
+            shortcuts::apply(app.handle(), &config(app.handle()));
             Ok(())
         })
         .build(tauri::generate_context!())

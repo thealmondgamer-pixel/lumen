@@ -115,6 +115,9 @@ pub fn start(app: AppHandle) {
                 continue;
             }
             let frame = now.analyzer.push(&samples);
+            if frame.beat > 0.99 {
+                crate::tray::beat();
+            }
             if sent_at.elapsed() >= FRAME {
                 sent_at = Instant::now();
                 send(&app, &frame);

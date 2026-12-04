@@ -41,3 +41,7 @@
 39. **Videos come only from the user's own files,** in Videos/Lumen or a chosen folder, matched by artist name. They play muted, through Tauri's asset protocol, with each file allowed one by one. The YouTube player and the video picker dots are left for later.
 40. **Cover flow uses MusicBrainz and the Cover Art Archive.** One search per artist per run sends the artist name. Settings can turn it off. A failed search is not retried until the artist changes.
 41. **The wallpaper is off until the user turns it on.**
+42. **The tray shows the round album cover with a ring that flashes white on each beat.** Beats are at least 0.34 s apart, so the icon changes at most 6 times a second.
+43. **Global shortcuts use Tauri's global-shortcut plugin.** Defaults: Ctrl+Alt+P, Ctrl+Alt+Right, Ctrl+Alt+Left, Ctrl+Alt+D. A key that another app already uses is skipped and logged, not fatal. (Ctrl+Alt+Space was taken on the test PC.)
+44. **Start at login uses Tauri's autostart plugin and is off by default.** Lumen changes it only when the user flips the setting.
+45. **Stickers are left for later.** They need their own design (files, placement, sizing). The rest of Phase 10 did not depend on them.

@@ -1,6 +1,15 @@
 use crate::{config::Language, i18n::t};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    thread,
+    time::{Duration, Instant},
+};
 use tauri::{
     AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry,
+    image::Image,
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -104,4 +113,97 @@ pub fn open_settings(app: &AppHandle) {
             eprintln!("could not open settings: {error}");
         }
     });
+}
+
+/// Set by the sound thread on each beat, cleared once the tray shows it.
+static BEAT: AtomicBool = AtomicBool::new(false);
+const ICON: u32 = 32;
+/// How long the ring stays bright after a beat.
+const FLASH: Duration = Duration::from_millis(150);
+
+pub fn beat() {
+    BEAT.store(true, Ordering::Relaxed);
+}
+
+/// A round cover with a ring. The ring is bright right after a beat.
+fn cover_icon(cover: &image::RgbaImage, accent: [u8; 3], bright: bool) -> Image<'static> {
+    let mut pixels = cover.clone();
+    let center = (ICON as f32 - 1.0) / 2.0;
+    let ring = if bright { [255, 255, 255] } else { accent };
+    for (x, y, pixel) in pixels.enumerate_pixels_mut() {
+        let distance = ((x as f32 - center).powi(2) + (y as f32 - center).powi(2)).sqrt();
+        if distance > center + 0.5 {
+            pixel.0[3] = 0;
+        } else if distance > center - 2.5 {
+            pixel.0 = [ring[0], ring[1], ring[2], 255];
+        }
+    }
+    Image::new_owned(pixels.into_raw(), ICON, ICON)
+}
+
+fn load_cover(bytes: &[u8]) -> Option<image::RgbaImage> {
+    let image = image::load_from_memory(bytes).ok()?;
+    Some(
+        image
+            .resize_to_fill(ICON, ICON, image::imageops::FilterType::Triangle)
+            .to_rgba8(),
+    )
+}
+
+/// Shows the album cover in the tray while music plays, and pulses its ring on beats.
+pub fn start(app: AppHandle) {
+    thread::spawn(move || {
+        let mut art: Option<Arc<[u8]>> = None;
+        let mut cover: Option<image::RgbaImage> = None;
+        let mut lit_at: Option<Instant> = None;
+        let mut shown = (false, false);
+        loop {
+            let song = app.state::<crate::player::Player>().song();
+            let new_art = song.as_ref().and_then(|s| s.art.clone());
+            if new_art != art {
+                cover = new_art.as_deref().and_then(load_cover);
+                art = new_art;
+                shown = (!shown.0, shown.1); // forces a redraw
+            }
+            if BEAT.swap(false, Ordering::Relaxed) {
+                lit_at = Some(Instant::now());
+            }
+            let bright = lit_at.is_some_and(|at| at.elapsed() < FLASH);
+            let wanted = (cover.is_some(), bright);
+            if wanted != shown
+                && let Some(tray) = app.tray_by_id(ID)
+            {
+                let accent = crate::player::accent(&app);
+                let icon = match &cover {
+                    Some(cover) => cover_icon(cover, accent, bright),
+                    None => app
+                        .default_window_icon()
+                        .expect("tauri.conf.json bundles an icon")
+                        .clone(),
+                };
+                if let Err(error) = tray.set_icon(Some(icon)) {
+                    eprintln!("could not change the tray icon: {error}");
+                }
+                shown = wanted;
+            }
+            thread::sleep(Duration::from_millis(40));
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cover_icon_is_round_with_a_ring() {
+        let cover = image::RgbaImage::from_pixel(ICON, ICON, image::Rgba([10, 20, 30, 255]));
+        let icon = cover_icon(&cover, [200, 100, 0], false);
+        let at = |x: u32, y: u32| &icon.rgba()[((y * ICON + x) * 4) as usize..][..4];
+        assert_eq!(at(0, 0)[3], 0, "corners are see-through");
+        assert_eq!(at(16, 16), [10, 20, 30, 255], "middle is the cover");
+        assert_eq!(at(16, 0), [200, 100, 0, 255], "edge is the ring");
+        let lit = cover_icon(&cover, [200, 100, 0], true);
+        assert_eq!(&lit.rgba()[(16 * 4) as usize..][..4], [255, 255, 255, 255]);
+    }
 }

@@ -76,5 +76,13 @@
   "desk.videoFolderDefault": "Videos\\Lumen",
   "desk.videoFolderPick": "Choose folder…",
   "desk.videoHelp": "Put your own video files here with the artist in the name, like \"Daft Punk - One More Time.mp4\". Without a video, album covers drift by.",
-  "desk.coversOnline": "Find the artist's album covers on MusicBrainz (sends the artist name)"
+  "desk.coversOnline": "Find the artist's album covers on MusicBrainz (sends the artist name)",
+  "keys.heading": "Shortcuts and startup",
+  "keys.help": "Click a box, then press the keys. Backspace turns a shortcut off.",
+  "keys.playPause": "Play or pause",
+  "keys.next": "Next song",
+  "keys.previous": "Previous song",
+  "keys.clearDesk": "Clear desk",
+  "keys.off": "Off",
+  "keys.login": "Start Lumen when I sign in"
 }

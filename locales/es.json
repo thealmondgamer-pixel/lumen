@@ -76,5 +76,13 @@
   "desk.videoFolderDefault": "Vídeos\\Lumen",
   "desk.videoFolderPick": "Elegir carpeta…",
   "desk.videoHelp": "Pon aquí tus propios videos con el nombre del artista, como \"Daft Punk - One More Time.mp4\". Sin video, pasan portadas de álbumes.",
-  "desk.coversOnline": "Buscar portadas del artista en MusicBrainz (envía el nombre del artista)"
+  "desk.coversOnline": "Buscar portadas del artista en MusicBrainz (envía el nombre del artista)",
+  "keys.heading": "Atajos e inicio",
+  "keys.help": "Haz clic en una casilla y pulsa las teclas. Retroceso desactiva el atajo.",
+  "keys.playPause": "Reproducir o pausar",
+  "keys.next": "Siguiente canción",
+  "keys.previous": "Canción anterior",
+  "keys.clearDesk": "Despejar escritorio",
+  "keys.off": "Desactivado",
+  "keys.login": "Abrir Lumen al iniciar sesión"
 }

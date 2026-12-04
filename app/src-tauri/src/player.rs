@@ -83,6 +83,16 @@ pub fn get_palette(app: AppHandle) -> Vec<Rgb> {
     app.state::<Player>().state().palette.clone()
 }
 
+/// The cover's main color, or warm white without a cover.
+pub fn accent(app: &AppHandle) -> Rgb {
+    app.state::<Player>()
+        .state()
+        .palette
+        .first()
+        .copied()
+        .unwrap_or([242, 180, 90])
+}
+
 /// A button press from a window.
 #[tauri::command]
 pub fn control(app: AppHandle, command: Command) -> Result<(), String> {

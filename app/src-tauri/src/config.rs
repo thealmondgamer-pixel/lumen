@@ -45,6 +45,32 @@ pub struct Config {
     /// Folders of music files for the local player.
     #[serde(default)]
     pub local_folders: Vec<String>,
+    /// Keys that work in any app. An empty key is off.
+    #[serde(default)]
+    pub shortcuts: Shortcuts,
+    /// Off until the user turns it on.
+    #[serde(default)]
+    pub launch_at_login: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Shortcuts {
+    pub play_pause: String,
+    pub next: String,
+    pub previous: String,
+    pub clear_desk: String,
+}
+
+impl Default for Shortcuts {
+    fn default() -> Self {
+        Self {
+            play_pause: "Ctrl+Alt+P".into(),
+            next: "Ctrl+Alt+Right".into(),
+            previous: "Ctrl+Alt+Left".into(),
+            clear_desk: "Ctrl+Alt+D".into(),
+        }
+    }
 }
 
 fn yes() -> bool {
@@ -250,6 +276,8 @@ impl Default for Config {
             lyrics_online: true,
             browser_token: String::new(),
             local_folders: Vec::new(),
+            shortcuts: Shortcuts::default(),
+            launch_at_login: false,
         }
     }
 }

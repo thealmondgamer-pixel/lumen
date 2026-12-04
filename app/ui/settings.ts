@@ -30,9 +30,18 @@ export interface Config {
   lyricsOnline: boolean;
   browserToken: string;
   localFolders: string[];
+  shortcuts: Shortcuts;
+  launchAtLogin: boolean;
 }
 
 export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';
+
+export interface Shortcuts {
+  playPause: string;
+  next: string;
+  previous: string;
+  clearDesk: string;
+}
 
 export interface Desk {
   player: boolean;
