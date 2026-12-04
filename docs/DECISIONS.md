@@ -12,3 +12,7 @@
 10. **The `windows` crate stays at 0.62.2.** Tauri uses this version, so there is only one copy.
 11. **macOS uses AppleScript through `osascript`.** It checks that the app is already running. This is not tested on a real Mac.
 12. **Set `LUMEN_FAKE_SOURCE` to a JSON file** to replay songs without a music app.
+13. **Edge light uses a WebGL2 window per display, not native code.** Test on an RX 580 with 2 displays at 1920 × 1080: about 1% CPU across all cores and 5% GPU. No integrated GPU was tested. The glow is drawn at 40% size and stretched, because it is blurry anyway.
+14. **Light windows are destroyed 8 seconds after music stops.** The light fades in 1.5 seconds, then stops drawing. With no windows, idle memory falls from about 224 MB to 6 MB.
+15. **Colors come from k-means in CIELAB on a 64 × 64 copy of the cover.** Colorful small areas count more than large gray ones. Dark colors are made lighter, because black cannot glow.
+16. **The settings window saves the whole settings object.** Rust checks every value and sends the result to all windows as a `settings` event.

@@ -1,5 +1,5 @@
 {
   "identifier": "default",
-  "windows": ["settings"],
+  "windows": ["settings", "light-*"],
   "permissions": ["core:event:default"]
 }

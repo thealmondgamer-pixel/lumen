@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     fs, io,
     path::{Path, PathBuf},
 };
@@ -16,12 +17,110 @@ pub enum Language {
     Es,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Config {
     pub version: u64,
     /// `None` follows the computer's language.
     #[serde(default)]
     pub language: Option<Language>,
+    #[serde(default)]
+    pub light: Light,
+    /// By display name. A display that is not listed is `On`.
+    #[serde(default)]
+    pub displays: BTreeMap<String, DisplayMode>,
+    /// `None` follows the computer's main display.
+    #[serde(default)]
+    pub main_display: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DisplayMode {
+    #[default]
+    On,
+    Calm,
+    Off,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ColorMode {
+    Album,
+    Fixed,
+    Gradient,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Light {
+    pub enabled: bool,
+    /// Pixels at 100% display scale. The same goes for glow and corner.
+    pub thickness: f32,
+    pub glow: f32,
+    pub brightness: f32,
+    pub saturation: f32,
+    pub motion: f32,
+    pub flow: f32,
+    pub corner: f32,
+    pub color_mode: ColorMode,
+    pub fixed: [u8; 3],
+    pub gradient: Vec<[u8; 3]>,
+}
+
+impl Default for Light {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            thickness: 12.0,
+            glow: 60.0,
+            brightness: 0.9,
+            saturation: 1.2,
+            motion: 1.0,
+            flow: 1.0,
+            corner: 12.0,
+            color_mode: ColorMode::Album,
+            fixed: [242, 180, 90],
+            gradient: vec![[242, 180, 90], [226, 102, 79], [47, 163, 154]],
+        }
+    }
+}
+
+impl Light {
+    fn cleaned(mut self) -> Self {
+        let base = Self::default();
+        for (value, low, high, normal) in [
+            (&mut self.thickness, 0.0, 60.0, base.thickness),
+            (&mut self.glow, 0.0, 300.0, base.glow),
+            (&mut self.brightness, 0.0, 1.5, base.brightness),
+            (&mut self.saturation, 0.0, 2.0, base.saturation),
+            (&mut self.motion, 0.0, 2.0, base.motion),
+            (&mut self.flow, 0.0, 4.0, base.flow),
+            (&mut self.corner, 0.0, 120.0, base.corner),
+        ] {
+            *value = if value.is_finite() {
+                value.clamp(low, high)
+            } else {
+                normal
+            };
+        }
+        self.gradient.truncate(5);
+        if self.gradient.is_empty() {
+            self.gradient = base.gradient;
+        }
+        self
+    }
+}
+
+impl Config {
+    /// Keeps every value inside its allowed range.
+    pub fn cleaned(self) -> Self {
+        Self {
+            version: VERSION,
+            light: self.light.cleaned(),
+            ..self
+        }
+    }
 }
 
 impl Default for Config {
@@ -29,6 +128,9 @@ impl Default for Config {
         Self {
             version: VERSION,
             language: None,
+            light: Light::default(),
+            displays: BTreeMap::new(),
+            main_display: None,
         }
     }
 }
@@ -55,7 +157,7 @@ fn parse(text: &str) -> Result<Config, Error> {
     {
         object.insert("version".into(), json!(1));
     }
-    Ok(serde_json::from_value(value)?)
+    Ok(serde_json::from_value::<Config>(value)?.cleaned())
 }
 
 pub struct Store {
@@ -131,6 +233,16 @@ mod tests {
         let config = Store::open(path).unwrap().config;
         assert_eq!(config.version, VERSION);
         assert_eq!(config.language, Some(Language::Es));
+    }
+
+    #[test]
+    fn values_out_of_range_are_fixed() {
+        let (_folder, path) =
+            file(r#"{"version":1,"light":{"glow":99999,"brightness":-5,"gradient":[]}}"#);
+        let light = Store::open(path).unwrap().config.light;
+        assert_eq!((light.glow, light.brightness), (300.0, 0.0));
+        assert_eq!(light.gradient, Light::default().gradient);
+        assert_eq!(light.thickness, Light::default().thickness);
     }
 
     #[test]

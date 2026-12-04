@@ -1,9 +1,10 @@
 //! Follows the music and holds the one shared copy of the current song.
 
 use media_sources::{MediaSource, NowPlaying, fake::Fake};
+use palette::Rgb;
 use std::{
     path::PathBuf,
-    sync::{Mutex, PoisonError},
+    sync::{Mutex, MutexGuard, PoisonError},
     thread,
     time::Duration,
 };
@@ -15,18 +16,36 @@ const INTERVAL: Duration = Duration::from_secs(1);
 const SEEK_MS: u64 = 1_500;
 
 #[derive(Default)]
-pub struct Player(Mutex<Option<NowPlaying>>);
+struct State {
+    song: Option<NowPlaying>,
+    palette: Vec<Rgb>,
+}
+
+#[derive(Default)]
+pub struct Player(Mutex<State>);
 
 impl Player {
     pub fn song(&self) -> Option<NowPlaying> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        self.state().song.clone()
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn set(&self, song: Option<NowPlaying>) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = song;
+        let new = song.as_ref().and_then(|s| s.art.clone());
+        let old = self.song().and_then(|s| s.art);
+        // Keep the last colors when music stops, so the light can fade out in them.
+        let palette = (song.is_some() && new != old).then(|| {
+            new.and_then(|bytes| palette::extract(&bytes))
+                .unwrap_or_default()
+        });
+        let mut state = self.state();
+        state.song = song;
+        if let Some(palette) = palette {
+            state.palette = palette;
+        }
     }
 }
 
@@ -40,6 +59,12 @@ pub fn get_song(app: AppHandle) -> Option<NowPlaying> {
 pub fn get_art(app: AppHandle) -> Response {
     let art = app.state::<Player>().song().and_then(|song| song.art);
     Response::new(art.map_or_else(Vec::new, |bytes| bytes.to_vec()))
+}
+
+/// Colors from the cover. Empty when there is no cover.
+#[tauri::command]
+pub fn get_palette(app: AppHandle) -> Vec<Rgb> {
+    app.state::<Player>().state().palette.clone()
 }
 
 fn open_source() -> Result<Box<dyn MediaSource>, media_sources::Error> {

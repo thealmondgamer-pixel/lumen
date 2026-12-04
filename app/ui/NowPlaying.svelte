@@ -65,14 +65,6 @@
 </section>
 
 <style>
-  section {
-    margin-bottom: 1.5rem;
-  }
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-  }
   .row {
     display: flex;
     gap: 1rem;

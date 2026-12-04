@@ -1,18 +1,10 @@
 <script lang="ts">
   import { invoke } from '@tauri-apps/api/core';
   import { onMount } from 'svelte';
-  import NowPlaying from './NowPlaying.svelte';
   import { t, type Key, type Language } from './i18n';
-
-  interface Config {
-    version: number;
-    language: Language | null;
-  }
-  interface SettingsState {
-    config: Config;
-    resolvedLanguage: Language;
-    appVersion: string;
-  }
+  import LightSettings from './LightSettings.svelte';
+  import NowPlaying from './NowPlaying.svelte';
+  import { followSettings, type Config, type SettingsState } from './settings';
 
   let settings = $state<SettingsState>();
   let error = $state('');
@@ -23,16 +15,24 @@
     document.documentElement.lang = language;
   });
 
-  async function run(command: string, args?: Record<string, unknown>) {
+  async function save(config: Config) {
+    const before = settings;
+    // Show it at once, so a second quick change builds on this one.
+    if (settings) settings = { ...settings, config };
     try {
-      settings = await invoke<SettingsState>(command, args);
+      await invoke('set_config', { config });
       error = '';
     } catch (e) {
+      settings = before;
       error = String(e);
     }
   }
 
-  onMount(() => run('get_settings'));
+  onMount(() => {
+    const stop = followSettings((next) => (settings = next));
+    stop.catch((e: unknown) => (error = String(e)));
+    return () => void stop.then((off) => off());
+  });
 </script>
 
 <main>
@@ -40,20 +40,24 @@
   {#if error}<p role="alert">{tr('settings.error')} {error}</p>{/if}
   <NowPlaying {tr} />
   {#if settings}
-    <label>
-      <span>{tr('settings.language')}</span>
-      <select
-        value={settings.config.language ?? 'auto'}
-        onchange={(e) =>
-          run('set_language', {
-            language: e.currentTarget.value === 'auto' ? null : e.currentTarget.value,
-          })}
-      >
-        <option value="auto">{tr('settings.languageAuto')}</option>
-        <option value="en">English</option>
-        <option value="es">Español</option>
-      </select>
-    </label>
+    {@const config = settings.config}
+    <LightSettings {config} {tr} {save} />
+    <section>
+      <label>
+        <span>{tr('settings.language')}</span>
+        <select
+          value={config.language ?? 'auto'}
+          onchange={(e) => {
+            const value = e.currentTarget.value;
+            void save({ ...config, language: value === 'auto' ? null : (value as Language) });
+          }}
+        >
+          <option value="auto">{tr('settings.languageAuto')}</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+    </section>
     <p class="note">{tr('settings.privacy')}</p>
     <p class="note">{tr('settings.version')} {settings.appVersion}</p>
   {/if}
@@ -67,6 +71,7 @@
       sans-serif;
     background: light-dark(#f7f4ee, #16181d);
     color: light-dark(#22242a, #ece8df);
+    accent-color: light-dark(#8a5200, #f2b45a);
   }
   main {
     max-width: 32rem;
@@ -79,13 +84,23 @@
     font-weight: 600;
     color: light-dark(#8a5200, #f2b45a);
   }
-  label {
+  main :global(section) {
+    margin-bottom: 1.5rem;
+  }
+  main :global(h2) {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  main :global(label) {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    min-height: 2.2rem;
   }
-  select {
+  main :global(select),
+  main :global(button) {
     font: inherit;
     padding: 0.3rem 0.5rem;
   }

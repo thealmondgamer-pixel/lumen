@@ -2,13 +2,14 @@
 
 mod config;
 mod i18n;
+mod overlay;
 mod player;
 mod tray;
 
 use config::{Config, Language, Store};
 use serde::Serialize;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use tauri::{AppHandle, Manager, RunEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent};
 
 struct AppState(Mutex<Store>);
 
@@ -18,7 +19,7 @@ impl AppState {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SettingsState {
     config: Config,
@@ -26,14 +27,17 @@ struct SettingsState {
     app_version: String,
 }
 
+pub(crate) fn config(app: &AppHandle) -> Config {
+    app.state::<AppState>().store().config.clone()
+}
+
 pub(crate) fn language(app: &AppHandle) -> Language {
-    i18n::resolve(app.state::<AppState>().store().config.language)
+    i18n::resolve(config(app).language)
 }
 
 #[tauri::command]
 fn get_settings(app: AppHandle) -> SettingsState {
-    // Own statement: inside the struct literal the lock would live on and deadlock.
-    let config = app.state::<AppState>().store().config.clone();
+    let config = config(&app);
     SettingsState {
         resolved_language: i18n::resolve(config.language),
         config,
@@ -41,19 +45,19 @@ fn get_settings(app: AppHandle) -> SettingsState {
     }
 }
 
+/// Saves the settings and tells every window.
 #[tauri::command]
-fn set_language(app: AppHandle, language: Option<Language>) -> Result<SettingsState, String> {
-    {
-        let state = app.state::<AppState>();
-        let mut store = state.store();
-        let config = Config {
-            language,
-            ..store.config.clone()
-        };
-        store.save(config).map_err(|error| error.to_string())?;
+fn set_config(app: AppHandle, config: Config) -> Result<(), String> {
+    let old = language(&app);
+    app.state::<AppState>()
+        .store()
+        .save(config.cleaned())
+        .map_err(|e| e.to_string())?;
+    if language(&app) != old {
+        tray::set_language(&app, language(&app)).map_err(|e| e.to_string())?;
     }
-    tray::set_language(&app, crate::language(&app)).map_err(|error| error.to_string())?;
-    Ok(get_settings(app))
+    app.emit("settings", get_settings(app.clone()))
+        .map_err(|e| e.to_string())
 }
 
 fn main() {
@@ -63,9 +67,12 @@ fn main() {
         }))
         .invoke_handler(tauri::generate_handler![
             get_settings,
-            set_language,
+            set_config,
+            overlay::get_displays,
+            overlay::get_display_mode,
             player::get_song,
-            player::get_art
+            player::get_art,
+            player::get_palette
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -74,6 +81,7 @@ fn main() {
             app.manage(AppState(Mutex::new(Store::open(path)?)));
             app.manage(player::Player::default());
             player::start(app.handle().clone());
+            overlay::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;
             Ok(())
         })
