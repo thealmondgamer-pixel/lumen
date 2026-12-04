@@ -131,6 +131,10 @@ fn main() {
             tray::create(app.handle(), language(app.handle()))?;
             tray::start(app.handle().clone());
             shortcuts::apply(app.handle(), &config(app.handle()));
+            // First run: open settings so the welcome shows.
+            if config(app.handle()).seen_version.is_empty() {
+                tray::open_settings(app.handle());
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

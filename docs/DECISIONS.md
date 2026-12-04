@@ -49,3 +49,6 @@
 47. **Saving power means 30 frames a second and calm motion.** It is on all the time in optimized mode, and on battery by default.
 48. **The debug panel sits on the light and counts Lumen's web view processes too.** It shows frames per second, CPU, memory, the source and the beat. CPU and memory come from the sysinfo crate.
 49. **Memory measured on the test PC (2 displays at 1920×1080):** 239 MB in 6 processes with the light on, 63 MB in 2 processes when idle. Most of it is WebView2, which Lumen cannot shrink much. Windows close when the music stops, so idle use stays low.
+50. **The welcome and "What's new" are a card at the top of settings.** Lumen remembers the last version the user closed it for (`seenVersion`). Settings opens by itself only on the first start.
+51. **Auto-update is written up, not switched on.** Tauri's updater needs a signing key pair, and only the project owner should make and keep it. `docs/RELEASING.md` has the steps.
+52. **Third-party notices are made from `cargo metadata`.** There is no GPL code. The MPL-2.0 crates (symphonia and others) are used unchanged.

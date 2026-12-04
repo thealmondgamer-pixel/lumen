@@ -89,5 +89,11 @@
   "power.optimized": "Save power: draw the light at 30 frames a second",
   "power.calmOnBattery": "Save power on battery",
   "power.stepAside": "Hide while a full-screen app or game is open",
-  "power.debug": "Show the debug panel on the light"
+  "power.debug": "Show the debug panel on the light",
+  "welcome.heading": "Welcome to Lumen",
+  "welcome.text": "Lumen lights the edges of your screen in the colors of the song you're playing, and pulses with the beat. Play music in Spotify, Apple Music, a web player or your own files, and the light starts by itself.",
+  "welcome.privacy": "Lumen never records or saves sound and sends no usage data. It only goes online to look up lyrics and album covers, and you can turn both off below.",
+  "welcome.ok": "Got it",
+  "whatsNew.heading": "What's new in Lumen",
+  "whatsNew.text": "Local music files, a moving wallpaper, a tray icon that pulses with the beat, shortcuts, power saving and a debug panel."
 }

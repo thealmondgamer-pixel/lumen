@@ -53,6 +53,9 @@ pub struct Config {
     pub launch_at_login: bool,
     #[serde(default)]
     pub power: Power,
+    /// The app version whose welcome or "What's new" the user closed. Empty on first run.
+    #[serde(default)]
+    pub seen_version: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -305,6 +308,7 @@ impl Default for Config {
             shortcuts: Shortcuts::default(),
             launch_at_login: false,
             power: Power::default(),
+            seen_version: String::new(),
         }
     }
 }

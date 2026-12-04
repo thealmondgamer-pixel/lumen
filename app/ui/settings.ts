@@ -33,6 +33,7 @@ export interface Config {
   shortcuts: Shortcuts;
   launchAtLogin: boolean;
   power: Power;
+  seenVersion: string;
 }
 
 export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';

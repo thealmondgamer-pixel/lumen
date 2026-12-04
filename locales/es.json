@@ -89,5 +89,11 @@
   "power.optimized": "Ahorrar energía: luz a 30 fotogramas por segundo",
   "power.calmOnBattery": "Ahorrar energía con batería",
   "power.stepAside": "Ocultar con una app o juego a pantalla completa",
-  "power.debug": "Mostrar el panel de depuración en la luz"
+  "power.debug": "Mostrar el panel de depuración en la luz",
+  "welcome.heading": "Bienvenido a Lumen",
+  "welcome.text": "Lumen ilumina los bordes de tu pantalla con los colores de la canción que suena y late con el ritmo. Pon música en Spotify, Apple Music, un reproductor web o tus propios archivos, y la luz empieza sola.",
+  "welcome.privacy": "Lumen nunca graba ni guarda sonido y no envía datos de uso. Solo se conecta para buscar letras y portadas, y puedes desactivar ambas abajo.",
+  "welcome.ok": "Entendido",
+  "whatsNew.heading": "Novedades de Lumen",
+  "whatsNew.text": "Archivos de música locales, fondo animado, icono de bandeja que late con el ritmo, atajos, ahorro de energía y panel de depuración."
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Tray icon, settings window, saved settings, English and Spanish.
+- Welcome and "What's new" in settings. Privacy, contributing, releasing and QA docs. Windows installer.
 - Power saving (30 fps, calm motion, on battery by default), hides for full-screen apps and games, debug panel.
 - Tray icon shows the album cover and flashes on the beat. Global shortcuts you can change. Optional start at login.
 - Moving wallpaper behind the desktop icons: your own music videos, or drifting album covers.

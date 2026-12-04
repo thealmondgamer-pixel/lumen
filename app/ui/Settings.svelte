@@ -9,6 +9,7 @@
   import ShortcutSettings from './ShortcutSettings.svelte';
   import PowerSettings from './PowerSettings.svelte';
   import NowPlaying from './NowPlaying.svelte';
+  import Welcome from './Welcome.svelte';
   import { followSettings, type Config, type SettingsState } from './settings';
 
   let settings = $state<SettingsState>();
@@ -43,9 +44,10 @@
 <main>
   <h1>Lumen</h1>
   {#if error}<p role="alert">{tr('settings.error')} {error}</p>{/if}
-  <NowPlaying {tr} />
   {#if settings}
     {@const config = settings.config}
+    <Welcome {config} {tr} {save} version={settings.appVersion} />
+    <NowPlaying {tr} />
     <DeskSettings {config} {tr} {save} {language} />
     <LyricsSettings {config} {tr} {save} {language} />
     <LocalFiles {tr} />
