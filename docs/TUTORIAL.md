@@ -4,7 +4,7 @@ This guide takes you from download to a fully set-up desktop: the edge light, th
 
 ## 1. Install
 
-1. Open the [Releases page](../../releases/latest) and download `Lumen_x.y.z_x64-setup.exe`.
+1. Open the [Releases page](https://github.com/thealmondgamer-pixel/lumen/releases/latest) and download `Lumen_x.y.z_x64-setup.exe`.
 2. Run it. Windows may show "Windows protected your PC", because the installer is not code-signed yet. Click **More info**, then **Run anyway**.
 3. Lumen starts by itself. Settings open with a welcome card. Click **Got it**.
 
@@ -81,7 +81,7 @@ You don't need billing. The free key covers about 100 new songs a day. Keep your
 
 For music in a browser, add the Lumen extension:
 
-1. Download `lumen-extension-chrome.zip` (Chrome or Edge) or `lumen-extension-firefox.zip` from the [Releases page](../../releases/latest), and unzip it.
+1. Download `lumen-extension-chrome.zip` (Chrome or Edge) or `lumen-extension-firefox.zip` from the [Releases page](https://github.com/thealmondgamer-pixel/lumen/releases/latest), and unzip it.
 2. **Chrome or Edge**: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
    **Firefox 128 or newer**: open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on**, and pick `manifest.json` in the unzipped folder.
 3. In Lumen settings, under **Desktop**, copy the pairing code. Paste it into the extension's popup.

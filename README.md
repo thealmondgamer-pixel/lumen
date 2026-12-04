@@ -9,7 +9,7 @@ An open-source music light for Windows and macOS. It glows around the edges of y
 - An optional moving wallpaper: your own music videos, the song's YouTube video (with your own free key), or the blurred album cover.
 - Never records sound. No account, no tracking. See [PRIVACY.md](PRIVACY.md).
 
-**Download** the Windows installer from [Releases](../../releases/latest), then follow the **[tutorial](docs/TUTORIAL.md)**.
+**Download** the Windows installer from [Releases](https://github.com/thealmondgamer-pixel/lumen/releases/latest), then follow the **[tutorial](docs/TUTORIAL.md)**.
 
 Build on Windows: install Node 24, Rust, and the Visual Studio C++ tools, then run:
 
