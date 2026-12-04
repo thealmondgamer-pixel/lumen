@@ -36,6 +36,22 @@
     lyrics: 'M4 4h16v12H8l-4 4zm3 4v2h10V8zm0 4v2h7v-2z',
     hide: 'M5 16h3v3h2v-5H5zm3-8H5v2h5V5H8zm6 11h2v-3h3v-2h-5zm2-11V5h-2v5h5V8z',
   };
+  /**
+   * Clock digits drawn as thin rounded lines in a 40 × 120 box, so the clock looks the same on every computer.
+   * A matching font is not installed on Windows.
+   */
+  const DIGITS: Record<string, string> = {
+    '0': 'M20 2A18 18 0 0 1 38 20V100A18 18 0 0 1 2 100V20A18 18 0 0 1 20 2Z',
+    '1': 'M8 18L24 2V118',
+    '2': 'M3 22A17 17 0 0 1 37 22V38Q37 50 30 60L3 118H38',
+    '3': 'M3 20A17 17 0 0 1 37 20V42A17 17 0 0 1 20 59H15M20 59A18 18 0 0 1 38 77V100A18 18 0 0 1 2 100',
+    '4': 'M28 118V2L2 84H38',
+    '5': 'M36 2H6L4 52Q12 46 21 46A17 17 0 0 1 38 63V100A18 18 0 0 1 2 100',
+    '6': 'M35 10Q30 2 20 2A18 18 0 0 0 2 20V100A18 18 0 0 0 38 100V70A18 18 0 0 0 2 70',
+    '7': 'M2 2H38L14 118',
+    '8': 'M20 2A16 16 0 0 1 36 18V40A16 16 0 0 1 4 40V18A16 16 0 0 1 20 2ZM20 56A18 18 0 0 1 38 74V100A18 18 0 0 1 2 100V74A18 18 0 0 1 20 56Z',
+    '9': 'M5 110Q10 118 20 118A18 18 0 0 0 38 100V20A18 18 0 0 0 2 20V50A18 18 0 0 0 38 50',
+  };
   /** Cards in the cover flow: the song in the middle, then up to this many on the sides. */
   const SIDE_CARDS = 6;
 
@@ -153,8 +169,20 @@
 
 <div class="stage" data-tauri-drag-region>
   <div class="clock" data-tauri-drag-region>
-    <p class="day">{day}</p>
-    <p class="time">{time}</p>
+    <div class="face">
+      <p class="day">{day}</p>
+      <p class="time" aria-label={time}>
+        {#each [...time] as char, i (i)}
+          {#if DIGITS[char]}
+            <svg class="digit" viewBox="-3 -3 46 126" aria-hidden="true"><path d={DIGITS[char]} /></svg>
+          {:else if char === ':'}
+            <svg class="colon" viewBox="0 0 14 120" aria-hidden="true">
+              <circle cx="7" cy="42" r="3.4" /><circle cx="7" cy="82" r="3.4" />
+            </svg>
+          {/if}
+        {/each}
+      </p>
+    </div>
   </div>
 
   <nav class="recent" aria-label={tr('player.recent')}>
@@ -386,34 +414,46 @@
   /* Clock: tall, thin, narrow bronze numbers over the cover flow. */
   .clock {
     position: absolute;
-    top: 8px;
+    top: 6px;
     left: var(--right);
     right: 20px;
     text-align: center;
     pointer-events: none;
+    --copper: #c47a4a;
+  }
+  /* The date lines up with the left edge of the numbers. */
+  .face {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.55));
   }
   .day {
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0.9;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    margin-left: 4px;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--copper);
   }
-  /* Bahnschrift comes with Windows; the others are Mac fonts. Stretched up to look extra tall. */
   .time {
-    display: inline-block;
-    font-family: Bahnschrift, 'DIN Condensed', 'Avenir Next Condensed', sans-serif;
-    font-stretch: condensed;
-    font-variation-settings: 'wdth' 75;
-    font-weight: 300;
-    font-size: 140px;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    transform: scaleY(1.5);
-    transform-origin: top center;
-    background: linear-gradient(180deg, #f3c08a 0%, var(--accent) 50%, #8f522a 100%);
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
+    display: flex;
+    gap: 6px;
+    height: 220px;
+  }
+  .time svg {
+    height: 100%;
+    overflow: visible;
+  }
+  .digit {
+    width: 80px;
+    fill: none;
+    stroke: var(--copper);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .colon {
+    width: 24px;
+    fill: var(--copper);
   }
 
   /* Continue playing: songs float without a box, turned a little, and fade out at the bottom. */

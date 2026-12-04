@@ -3,7 +3,7 @@
   import { listen } from '@tauri-apps/api/event';
   import { onMount } from 'svelte';
   import { FollowSong } from './follow.svelte';
-  import { currentLine, lineProgress, type Line } from './lyricTiming';
+  import { currentLine, lineProgress, posterRows, wordsSung, type Line } from './lyricTiming';
   import { followSettings, type SettingsState } from './settings';
 
   interface SongLyrics {
@@ -13,7 +13,7 @@
   }
   interface Style {
     id: string;
-    effect: 'fade-up' | 'karaoke' | 'word-pop' | 'blur-in' | 'typewriter' | 'wave';
+    effect: 'fade-up' | 'karaoke' | 'word-pop' | 'blur-in' | 'typewriter' | 'wave' | 'poster';
     duration: number;
     vars: Record<string, string>;
   }
@@ -39,6 +39,11 @@
         })
       : lines.slice(0, 4).map((line, at) => ({ at, line })),
   );
+  // Poster: the line playing, cut into short rows, and how many of its words are sung.
+  const rows = $derived(posterRows(lines[index]?.text ?? ''));
+  const sung = $derived(wordsSung(rows.flat().length, progress));
+  /** Each word leans a little, so the block looks hand-set. */
+  const TILTS = [-6, 3, -2, 5, -4, 2, -3];
   const vars = $derived(
     style
       ? Object.entries(style.vars)
@@ -74,7 +79,30 @@
   });
 </script>
 
-{#if style}
+{#if style?.effect === 'poster' && synced}
+  <div class="lyrics poster" style={vars} aria-live="polite">
+    {#key index}
+      <div class="block">
+        {#each rows as row, r (r)}
+          <p class="row">
+            {#each row as word (word.at)}
+              <span
+                class="pw"
+                class:said={word.at < sung}
+                class:now={word.at === sung - 1}
+                class:next={word.at === sung}
+                style:--tilt={`${TILTS[word.at % TILTS.length]}deg`}
+                style:--lift={`${((word.at % 3) - 1) * 0.04}em`}
+              >
+                {word.text}
+              </span>
+            {/each}
+          </p>
+        {/each}
+      </div>
+    {/key}
+  </div>
+{:else if style}
   <div class="lyrics {style.effect}" style={vars} aria-live="polite">
     {#each visible as { at, line } (at)}
       {@const now = at === index}
@@ -170,6 +198,48 @@
     display: inline-block;
     white-space: pre;
     animation: wave var(--duration) ease-out both;
+  }
+  /* Poster: chunky soft serif words. Fraunces or Cooper are used if installed, else Georgia. */
+  .poster {
+    font-family: Fraunces, 'Cooper Black', 'Cooper Std', Georgia, serif;
+    font-weight: 900;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 1;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.5);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 0.22em;
+    font-size: 1em;
+    line-height: 1.02;
+    color: var(--text);
+  }
+  .pw {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(var(--lift)) rotate(var(--tilt)) scale(0.6);
+    transition:
+      opacity var(--duration) ease-out,
+      transform var(--duration) cubic-bezier(0.3, 1.6, 0.5, 1),
+      color var(--duration);
+  }
+  .pw.next {
+    opacity: 0.3;
+    transform: translateY(var(--lift)) rotate(var(--tilt)) scale(0.92);
+  }
+  .pw.said {
+    opacity: 1;
+    transform: translateY(var(--lift)) rotate(var(--tilt)) scale(1);
+  }
+  .pw.now {
+    color: var(--accent);
   }
   @keyframes up {
     from {

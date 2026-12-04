@@ -138,9 +138,17 @@ fn save_place(app: &AppHandle, at: PhysicalPosition<i32>) {
 pub const LYRICS: &str = "lyrics";
 /// The lyrics band, in points.
 const LYRICS_SIZE: (f64, f64) = (900.0, 260.0);
+/// With the stage, lyrics are a tall block in the free space right of it.
+const STAGE_LYRICS_SIZE: (f64, f64) = (420.0, 460.0);
 
-/// Lyrics sit in the lower middle of the main display. Clicks pass through them.
+/// Lyrics sit in the lower middle of the main display, or right of the stage. Clicks pass through them.
 fn create_lyrics(app: &AppHandle) -> tauri::Result<()> {
+    let stage = crate::config(app).desk.skin == "stage";
+    let (width, height) = if stage {
+        STAGE_LYRICS_SIZE
+    } else {
+        LYRICS_SIZE
+    };
     let window = WebviewWindowBuilder::new(app, LYRICS, WebviewUrl::App("lyrics.html".into()))
         .title("Lumen lyrics")
         .transparent(true)
@@ -151,14 +159,19 @@ fn create_lyrics(app: &AppHandle) -> tauri::Result<()> {
         .focusable(false)
         .focused(false)
         .resizable(false)
-        .inner_size(LYRICS_SIZE.0, LYRICS_SIZE.1)
+        .inner_size(width, height)
         .visible(false)
         .build()?;
     if let Some(main) = main_display(app) {
         let size = window.outer_size()?;
+        let (x, y) = if stage {
+            (main.width as i32 * 85 / 100, main.height as i32 * 48 / 100)
+        } else {
+            (main.width as i32 / 2, main.height as i32 * 62 / 100)
+        };
         window.set_position(PhysicalPosition::new(
-            main.x + (main.width as i32 - size.width as i32) / 2,
-            main.y + main.height as i32 * 62 / 100 - size.height as i32 / 2,
+            main.x + x - size.width as i32 / 2,
+            main.y + y - size.height as i32 / 2,
         ))?;
     }
     window.set_ignore_cursor_events(true)?;

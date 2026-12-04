@@ -22,3 +22,29 @@ export function lineProgress(lines: Line[], index: number, ms: number): number {
   const end = lines[index + 1]?.atMs ?? line.atMs + 4000;
   return Math.min(1, Math.max(0, (ms - line.atMs) / Math.max(1, end - line.atMs)));
 }
+
+/** A word of the line and where it sits in the line. */
+export interface Word {
+  text: string;
+  at: number;
+}
+
+/** Splits a line into short rows, like a poster: at most two words and about ten letters a row. */
+export function posterRows(text: string): Word[][] {
+  const rows: Word[][] = [];
+  text
+    .split(/\s+/)
+    .filter(Boolean)
+    .forEach((word, at) => {
+      const row = rows[rows.length - 1];
+      const letters = row?.reduce((sum, w) => sum + w.text.length, 0) ?? 0;
+      if (row && row.length < 2 && letters + word.length <= 10) row.push({ text: word, at });
+      else rows.push([{ text: word, at }]);
+    });
+  return rows;
+}
+
+/** How many words of a line have been sung, when words come at an even pace in the first 80%. */
+export function wordsSung(count: number, progress: number): number {
+  return Math.min(count, Math.floor((progress / 0.8) * count) + 1);
+}

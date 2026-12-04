@@ -1,0 +1,15 @@
+{
+  "id": "poster",
+  "name": {
+    "en": "Poster",
+    "es": "Póster"
+  },
+  "effect": "poster",
+  "duration": 280,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.35)",
+    "--accent": "#f4c24d",
+    "--size": "58px"
+  }
+}

@@ -14,7 +14,8 @@ const BUILT_IN: [&str; 5] = [
     include_str!("../../../skins/tile.json"),
 ];
 const VARIABLES: [&str; 4] = ["--panel", "--text", "--accent", "--radius"];
-const STYLES: [&str; 6] = [
+const STYLES: [&str; 7] = [
+    include_str!("../../../lyric-styles/poster.json"),
     include_str!("../../../lyric-styles/fade-up.json"),
     include_str!("../../../lyric-styles/karaoke.json"),
     include_str!("../../../lyric-styles/word-pop.json"),
@@ -33,6 +34,8 @@ pub enum Effect {
     BlurIn,
     Typewriter,
     Wave,
+    /// Big chunky words, one or two to a row, that pop in one at a time.
+    Poster,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -187,6 +190,7 @@ mod tests {
             Effect::BlurIn,
             Effect::Typewriter,
             Effect::Wave,
+            Effect::Poster,
         ] {
             assert!(styles.iter().any(|s| s.effect == effect));
         }

@@ -179,7 +179,7 @@ impl Default for Desk {
             clear: false,
             player_place: None,
             lyrics: true,
-            lyric_style: "fade-up".into(),
+            lyric_style: "poster".into(),
             wallpaper: false,
             video_folder: None,
             covers_online: true,
