@@ -1,6 +1,7 @@
 <script lang="ts">
   import { invoke } from '@tauri-apps/api/core';
   import { onMount } from 'svelte';
+  import NowPlaying from './NowPlaying.svelte';
   import { t, type Key, type Language } from './i18n';
 
   interface Config {
@@ -37,6 +38,7 @@
 <main>
   <h1>Lumen</h1>
   {#if error}<p role="alert">{tr('settings.error')} {error}</p>{/if}
+  <NowPlaying {tr} />
   {#if settings}
     <label>
       <span>{tr('settings.language')}</span>

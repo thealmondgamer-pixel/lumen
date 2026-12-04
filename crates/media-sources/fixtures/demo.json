@@ -1,0 +1,480 @@
+{
+ "tracks": [
+  {
+   "title": "Paper Lanterns",
+   "artist": "The Test Signals",
+   "album": "Demo",
+   "durationMs": 20000,
+   "pauseMs": 3000
+  },
+  {
+   "title": "Canción del Río",
+   "artist": "Señal de Prueba",
+   "album": "Demo 2",
+   "durationMs": 20000,
+   "pauseMs": 3000
+  }
+ ],
+ "energy": [
+  {
+   "atMs": 0,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 1000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 1500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 2000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 2500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 3000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 3500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 4000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 4500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 5000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 5500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 6000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 6500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 7000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 7500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 8000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 8500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 9000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 9500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 10000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 10500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 11000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 11500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 12000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 12500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 13000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 13500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 14000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 14500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 15000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 15500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 16000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 16500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 17000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 17500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 18000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 18500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 19000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 19500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 20000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 20500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 21000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 21500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 22000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 22500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 23000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 23500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 24000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 24500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 25000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 25500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 26000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 26500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 27000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 27500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 28000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 28500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 29000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 29500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 30000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 30500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 31000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 31500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 32000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 32500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 33000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 33500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 34000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 34500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 35000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 35500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 36000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 36500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 37000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 37500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 38000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 38500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 39000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 39500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 40000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 40500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 41000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 41500,
+   "energy": 0.5,
+   "beat": false
+  },
+  {
+   "atMs": 42000,
+   "energy": 0.55,
+   "beat": true
+  },
+  {
+   "atMs": 42500,
+   "energy": 0.6,
+   "beat": false
+  },
+  {
+   "atMs": 43000,
+   "energy": 0.65,
+   "beat": true
+  },
+  {
+   "atMs": 43500,
+   "energy": 0.7,
+   "beat": false
+  },
+  {
+   "atMs": 44000,
+   "energy": 0.35,
+   "beat": true
+  },
+  {
+   "atMs": 44500,
+   "energy": 0.4,
+   "beat": false
+  },
+  {
+   "atMs": 45000,
+   "energy": 0.45,
+   "beat": true
+  },
+  {
+   "atMs": 45500,
+   "energy": 0.5,
+   "beat": false
+  }
+ ]
+}

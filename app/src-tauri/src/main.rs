@@ -2,6 +2,7 @@
 
 mod config;
 mod i18n;
+mod player;
 mod tray;
 
 use config::{Config, Language, Store};
@@ -60,12 +61,19 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             tray::open_settings(app)
         }))
-        .invoke_handler(tauri::generate_handler![get_settings, set_language])
+        .invoke_handler(tauri::generate_handler![
+            get_settings,
+            set_language,
+            player::get_song,
+            player::get_art
+        ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let path = app.path().app_config_dir()?.join("config.json");
             app.manage(AppState(Mutex::new(Store::open(path)?)));
+            app.manage(player::Player::default());
+            player::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;
             Ok(())
         })
