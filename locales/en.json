@@ -1,0 +1,10 @@
+{
+  "tray.settings": "Settings…",
+  "tray.quit": "Quit Lumen",
+  "settings.title": "Lumen settings",
+  "settings.language": "Language",
+  "settings.languageAuto": "Same as computer",
+  "settings.privacy": "Lumen never records audio and sends no usage data.",
+  "settings.version": "Version",
+  "settings.error": "Something went wrong:"
+}

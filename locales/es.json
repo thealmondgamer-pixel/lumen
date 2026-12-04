@@ -1,0 +1,10 @@
+{
+  "tray.settings": "Ajustes…",
+  "tray.quit": "Salir de Lumen",
+  "settings.title": "Ajustes de Lumen",
+  "settings.language": "Idioma",
+  "settings.languageAuto": "Igual que el equipo",
+  "settings.privacy": "Lumen nunca graba audio ni envía datos de uso.",
+  "settings.version": "Versión",
+  "settings.error": "Algo salió mal:"
+}
