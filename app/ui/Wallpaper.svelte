@@ -3,17 +3,11 @@
   import { listen } from '@tauri-apps/api/event';
   import { onMount, untrack } from 'svelte';
   import { FollowSong } from './follow.svelte';
+  import { EMPTY_SCENE, type Scene } from './scene';
   import { followSettings } from './settings';
 
-  interface Scene {
-    artist: string;
-    videos: string[];
-    youtube: string;
-    covers: string[];
-  }
-
   let follow = $state<FollowSong>();
-  let scene = $state<Scene>({ artist: '', videos: [], youtube: '', covers: [] });
+  let scene = $state<Scene>(EMPTY_SCENE);
   let frame = $state<HTMLIFrameElement>();
   let videoIndex = $state(0);
   let broken = $state<string[]>([]);
@@ -25,7 +19,7 @@
     scene.videos.length ? convertFileSrc(scene.videos[videoIndex % scene.videos.length] ?? '') : '',
   );
   // Covers that failed to load are dropped. The row is drawn twice so it can scroll without a gap.
-  const covers = $derived(scene.covers.filter((c) => !broken.includes(c)));
+  const covers = $derived(scene.albums.map((a) => a.cover).filter((c) => !broken.includes(c)));
   const playing = $derived(follow?.song?.isPlaying ?? false);
   // Built once per video, starting where the song is now. Muted, with YouTube's buttons hidden.
   const youtubeSrc = $derived.by(() => {

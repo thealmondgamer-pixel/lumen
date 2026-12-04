@@ -3,6 +3,6 @@
   "name": { "en": "Stage", "es": "Escenario" },
   "layout": "stage",
   "width": 1100,
-  "height": 640,
+  "height": 800,
   "vars": { "--panel": "rgba(14, 16, 22, 0.42)", "--text": "#f4efe6", "--accent": "#f2a65a", "--radius": "22px" }
 }

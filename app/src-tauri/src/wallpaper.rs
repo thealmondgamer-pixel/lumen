@@ -2,6 +2,7 @@
 //! It never changes the user's wallpaper setting. Closing the window shows the old one again.
 
 use crate::{desk, player::Player};
+use metadata::musicbrainz::Album;
 use serde::Serialize;
 use std::{
     collections::HashMap,
@@ -28,15 +29,15 @@ pub struct Scene {
     pub videos: Vec<PathBuf>,
     /// A YouTube video id, used when there is no local video. Empty when there is none.
     pub youtube: String,
-    /// Cover web addresses of the artist's albums.
-    pub covers: Vec<String>,
+    /// The artist's albums, for the stage's cover flow and the wallpaper.
+    pub albums: Vec<Album>,
 }
 
 #[derive(Default)]
 struct State {
     scene: Mutex<Scene>,
     /// Album covers by artist, so each artist is looked up once per run.
-    covers: Mutex<HashMap<String, Vec<String>>>,
+    covers: Mutex<HashMap<String, Vec<Album>>>,
     /// YouTube video ids by "artist - title", so each song is looked up once per run.
     youtube: Mutex<HashMap<String, String>>,
 }
@@ -129,7 +130,7 @@ fn youtube_for(app: &AppHandle, artist: &str, title: &str) -> String {
     }
 }
 
-fn covers_for(app: &AppHandle, artist: &str) -> Vec<String> {
+fn albums_for(app: &AppHandle, artist: &str) -> Vec<Album> {
     let state = app.state::<State>();
     let key = artist.trim().to_lowercase();
     if let Some(known) = state.covers.lock().ok().and_then(|c| c.get(&key).cloned()) {
@@ -138,12 +139,12 @@ fn covers_for(app: &AppHandle, artist: &str) -> Vec<String> {
     if !crate::config(app).desk.covers_online {
         return Vec::new();
     }
-    match metadata::musicbrainz::album_covers(artist) {
-        Ok(covers) => {
+    match metadata::musicbrainz::albums(artist) {
+        Ok(albums) => {
             if let Ok(mut all) = state.covers.lock() {
-                all.insert(key, covers.clone());
+                all.insert(key, albums.clone());
             }
-            covers
+            albums
         }
         Err(error) => {
             eprintln!("could not find album covers: {error}");
@@ -152,10 +153,14 @@ fn covers_for(app: &AppHandle, artist: &str) -> Vec<String> {
     }
 }
 
-/// Works out the scene for a new song and lets the page play its videos.
-fn update_scene(app: &AppHandle, artist: &str, title: &str) {
-    let videos = video_folder(app).map_or_else(Vec::new, |f| videos_for(&f, artist, title));
-    let youtube = if videos.is_empty() {
+/// Works out the scene for a new song and sends it to the wallpaper and the player.
+/// Videos are looked up only while the wallpaper is on, so YouTube is not asked for nothing.
+fn update_scene(app: &AppHandle, artist: &str, title: &str, with_video: bool) {
+    let videos = match video_folder(app) {
+        Some(folder) if with_video => videos_for(&folder, artist, title),
+        _ => Vec::new(),
+    };
+    let youtube = if with_video && videos.is_empty() {
         youtube_for(app, artist, title)
     } else {
         String::new()
@@ -169,12 +174,12 @@ fn update_scene(app: &AppHandle, artist: &str, title: &str) {
         artist: artist.into(),
         videos,
         youtube,
-        covers: covers_for(app, artist),
+        albums: albums_for(app, artist),
     };
     if let Ok(mut current) = app.state::<State>().scene.lock() {
         *current = scene.clone();
     }
-    if let Err(error) = app.emit_to(LABEL, "scene", scene) {
+    if let Err(error) = app.emit("scene", scene) {
         eprintln!("could not send the scene: {error}");
     }
 }
@@ -221,18 +226,19 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
 pub fn start(app: AppHandle) {
     app.manage(State::default());
     thread::spawn(move || {
-        let mut playing = (String::new(), String::new());
+        let mut last = (String::new(), String::new(), false);
         loop {
             let desk_settings = crate::config(&app).desk;
             let song = app.state::<Player>().song();
-            let wanted = desk_settings.wallpaper
-                && !desk_settings.clear
-                && song.is_some()
-                && !crate::power::stepping_aside(&app);
-            let now = song.map(|s| (s.artist, s.title)).unwrap_or_default();
-            if wanted && now != playing {
-                playing = now;
-                update_scene(&app, &playing.0, &playing.1);
+            let shown =
+                !desk_settings.clear && song.is_some() && !crate::power::stepping_aside(&app);
+            let wanted = shown && desk_settings.wallpaper;
+            let (artist, title) = song.map(|s| (s.artist, s.title)).unwrap_or_default();
+            // A new song, or the wallpaper just turned on, needs a new scene.
+            let now = (artist, title, wanted);
+            if shown && now != last {
+                last = now;
+                update_scene(&app, &last.0, &last.1, wanted);
             }
             desk::keep(&app, LABEL, wanted, create);
             thread::sleep(INTERVAL);
