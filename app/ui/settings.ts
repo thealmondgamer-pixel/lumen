@@ -27,6 +27,7 @@ export interface Config {
   mainDisplay: string | null;
   source: Source;
   desk: Desk;
+  lyricsOnline: boolean;
 }
 
 export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';
@@ -36,6 +37,8 @@ export interface Desk {
   skin: string;
   clear: boolean;
   playerPlace: { display: string; x: number; y: number } | null;
+  lyrics: boolean;
+  lyricStyle: string;
 }
 
 export interface SettingsState {

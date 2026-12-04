@@ -53,5 +53,13 @@
   "desk.heading": "Desktop",
   "desk.player": "Show the player",
   "desk.skin": "Player look",
-  "desk.clear": "Clear desk"
+  "desk.clear": "Clear desk",
+  "lyrics.heading": "Lyrics",
+  "lyrics.show": "Show lyrics on the desktop",
+  "lyrics.style": "Lyrics look",
+  "lyrics.online": "Find lyrics on lrclib.net (sends the song name)",
+  "lyrics.timing": "Lyrics timing",
+  "lyrics.sooner": "Sooner",
+  "lyrics.later": "Later",
+  "lyrics.none": "No lyrics for this song"
 }

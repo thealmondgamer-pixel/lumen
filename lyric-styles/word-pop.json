@@ -1,0 +1,15 @@
+{
+  "id": "word-pop",
+  "name": {
+    "en": "Word pop",
+    "es": "Palabras que saltan"
+  },
+  "effect": "word-pop",
+  "duration": 260,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.45)",
+    "--accent": "#e2664f",
+    "--size": "34px"
+  }
+}

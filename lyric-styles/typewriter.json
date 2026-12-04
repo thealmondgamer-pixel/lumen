@@ -1,0 +1,15 @@
+{
+  "id": "typewriter",
+  "name": {
+    "en": "Typewriter",
+    "es": "Máquina de escribir"
+  },
+  "effect": "typewriter",
+  "duration": 0,
+  "vars": {
+    "--text": "#f4efe6",
+    "--dim": "rgba(244,239,230,0.4)",
+    "--accent": "#f2b45a",
+    "--size": "32px"
+  }
+}

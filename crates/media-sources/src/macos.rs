@@ -57,6 +57,7 @@ fn parse(text: &str, source_id: &str) -> Option<(NowPlaying, String)> {
         position_ms: next()?.parse().unwrap_or(0),
         source_id: source_id.into(),
         art: None,
+        lyrics: None,
     };
     Some((song, next()?.into()))
 }

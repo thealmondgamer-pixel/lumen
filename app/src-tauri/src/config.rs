@@ -36,6 +36,13 @@ pub struct Config {
     pub source: Source,
     #[serde(default)]
     pub desk: Desk,
+    /// Look up lyrics on lrclib.net. Sends the artist, title, album and length.
+    #[serde(default = "yes")]
+    pub lyrics_online: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// Which music Lumen follows.
@@ -90,6 +97,8 @@ pub struct Desk {
     /// Hides everything on the desk but keeps the light.
     pub clear: bool,
     pub player_place: Option<Place>,
+    pub lyrics: bool,
+    pub lyric_style: String,
 }
 
 impl Default for Desk {
@@ -99,6 +108,8 @@ impl Default for Desk {
             skin: "card".into(),
             clear: false,
             player_place: None,
+            lyrics: true,
+            lyric_style: "fade-up".into(),
         }
     }
 }
@@ -185,15 +196,17 @@ impl Config {
     /// Keeps every value inside its allowed range.
     pub fn cleaned(self) -> Self {
         let mut desk = self.desk;
-        // Skin names become file names, so keep them plain.
-        if desk.skin.is_empty()
-            || desk.skin.len() > 64
-            || !desk
-                .skin
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-')
-        {
+        // Skin and style names become file names, so keep them plain.
+        let plain = |id: &str| {
+            !id.is_empty()
+                && id.len() <= 64
+                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        };
+        if !plain(&desk.skin) {
             desk.skin = Desk::default().skin;
+        }
+        if !plain(&desk.lyric_style) {
+            desk.lyric_style = Desk::default().lyric_style;
         }
         Self {
             version: VERSION,
@@ -214,6 +227,7 @@ impl Default for Config {
             main_display: None,
             source: Source::Auto,
             desk: Desk::default(),
+            lyrics_online: true,
         }
     }
 }

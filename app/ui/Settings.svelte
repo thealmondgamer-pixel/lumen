@@ -4,6 +4,7 @@
   import { t, type Key, type Language } from './i18n';
   import DeskSettings from './DeskSettings.svelte';
   import LightSettings from './LightSettings.svelte';
+  import LyricsSettings from './LyricsSettings.svelte';
   import NowPlaying from './NowPlaying.svelte';
   import { followSettings, type Config, type SettingsState } from './settings';
 
@@ -43,6 +44,7 @@
   {#if settings}
     {@const config = settings.config}
     <DeskSettings {config} {tr} {save} {language} />
+    <LyricsSettings {config} {tr} {save} {language} />
     <LightSettings {config} {tr} {save} />
     <section>
       <label>

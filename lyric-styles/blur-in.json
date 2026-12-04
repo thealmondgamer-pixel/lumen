@@ -1,0 +1,15 @@
+{
+  "id": "blur-in",
+  "name": {
+    "en": "Blur in",
+    "es": "Desenfoque"
+  },
+  "effect": "blur-in",
+  "duration": 500,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.4)",
+    "--accent": "#f2b45a",
+    "--size": "34px"
+  }
+}

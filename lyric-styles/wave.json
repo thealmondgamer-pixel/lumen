@@ -1,0 +1,15 @@
+{
+  "id": "wave",
+  "name": {
+    "en": "Wave",
+    "es": "Ola"
+  },
+  "effect": "wave",
+  "duration": 700,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.45)",
+    "--accent": "#7fd1c7",
+    "--size": "34px"
+  }
+}

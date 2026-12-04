@@ -4,6 +4,7 @@ mod audio;
 mod config;
 mod desk;
 mod i18n;
+mod lyrics;
 mod overlay;
 mod player;
 mod skins;
@@ -81,7 +82,10 @@ fn main() {
             player::get_palette,
             player::control,
             player::search,
-            skins::get_skins
+            skins::get_skins,
+            skins::get_lyric_styles,
+            lyrics::get_lyrics,
+            lyrics::change_lyrics_offset
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -91,6 +95,7 @@ fn main() {
             let (player, commands) = player::Player::new();
             app.manage(player);
             player::start(app.handle().clone(), commands);
+            lyrics::start(app.handle().clone());
             desk::start(app.handle().clone());
             overlay::start(app.handle().clone());
             audio::start(app.handle().clone());

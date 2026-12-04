@@ -83,6 +83,7 @@ impl Smtc {
             is_playing: playing,
             source_id: session.SourceAppUserModelId()?.to_string(),
             art: None,
+            lyrics: None,
         };
         let known = self.last.as_ref().filter(|last| last.same_track(&song));
         if known.is_none() {

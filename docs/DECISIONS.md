@@ -25,3 +25,6 @@
 23. **Search opens the source's own search.** Spotify opens `spotify:search:...`, and the other sources open their web search page. Playing a search result straight away needs each service's account API, which needs a developer key and user sign-in. That is left for later.
 24. **The queue panel waits for local files (Phase 8).** Windows media info and AppleScript do not share a queue. Spotify's queue needs its account API.
 25. **Skins are JSON with a fixed layout list.** Rust checks every value, so a skin file cannot load a web page or add other CSS.
+26. **Lyrics order: the song file's own lyrics, then LRCLIB, then LRCLIB's plain text.** Lookups send the artist, title, album and length to lrclib.net. Settings can turn this off. Results are cached as JSON files, including "nothing found". A JSON file per song is simpler than SQLite and enough for now.
+27. **Lyrics are click-through and draw only 4 lines.** Drawing runs at screen rate only while the song plays and the window is visible.
+28. **The timing offset is saved per song** in `lyric-offsets.json` in the app data folder.

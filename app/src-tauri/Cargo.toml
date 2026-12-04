@@ -11,6 +11,7 @@ tauri-build = { version = "2.8.0", features = [] }
 [dependencies]
 audio-tap = { path = "../../crates/audio-tap" }
 dsp = { path = "../../crates/dsp" }
+metadata = { path = "../../crates/metadata" }
 media-sources = { path = "../../crates/media-sources" }
 palette = { path = "../../crates/palette" }
 serde = { version = "1.0.229", features = ["derive"] }

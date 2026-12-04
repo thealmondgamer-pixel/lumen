@@ -53,5 +53,13 @@
   "desk.heading": "Escritorio",
   "desk.player": "Mostrar el reproductor",
   "desk.skin": "Aspecto del reproductor",
-  "desk.clear": "Despejar escritorio"
+  "desk.clear": "Despejar escritorio",
+  "lyrics.heading": "Letras",
+  "lyrics.show": "Mostrar letras en el escritorio",
+  "lyrics.style": "Aspecto de las letras",
+  "lyrics.online": "Buscar letras en lrclib.net (envía el nombre de la canción)",
+  "lyrics.timing": "Sincronía de la letra",
+  "lyrics.sooner": "Antes",
+  "lyrics.later": "Después",
+  "lyrics.none": "No hay letra para esta canción"
 }

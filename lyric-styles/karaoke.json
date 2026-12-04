@@ -1,0 +1,15 @@
+{
+  "id": "karaoke",
+  "name": {
+    "en": "Karaoke wipe",
+    "es": "Barrido karaoke"
+  },
+  "effect": "karaoke",
+  "duration": 0,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.4)",
+    "--accent": "#7fd1c7",
+    "--size": "36px"
+  }
+}

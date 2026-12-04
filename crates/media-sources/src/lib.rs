@@ -23,6 +23,9 @@ pub struct NowPlaying {
     /// Image file bytes. Not sent with the metadata, because covers are large.
     #[serde(skip)]
     pub art: Option<Arc<[u8]>>,
+    /// LRC or plain lyrics that came with the song file.
+    #[serde(skip)]
+    pub lyrics: Option<Arc<str>>,
 }
 
 impl NowPlaying {

@@ -1,0 +1,15 @@
+{
+  "id": "fade-up",
+  "name": {
+    "en": "Fade up",
+    "es": "Subir suave"
+  },
+  "effect": "fade-up",
+  "duration": 420,
+  "vars": {
+    "--text": "#ffffff",
+    "--dim": "rgba(255,255,255,0.45)",
+    "--accent": "#f2b45a",
+    "--size": "34px"
+  }
+}

@@ -119,24 +119,60 @@ fn save_place(app: &AppHandle, at: PhysicalPosition<i32>) {
     }
 }
 
-/// Keeps the player window in line with the settings and the music.
+pub const LYRICS: &str = "lyrics";
+/// The lyrics band, in points.
+const LYRICS_SIZE: (f64, f64) = (900.0, 260.0);
+
+/// Lyrics sit in the lower middle of the main display. Clicks pass through them.
+fn create_lyrics(app: &AppHandle) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::new(app, LYRICS, WebviewUrl::App("lyrics.html".into()))
+        .title("Lumen lyrics")
+        .transparent(true)
+        .decorations(false)
+        .shadow(false)
+        .skip_taskbar(true)
+        .always_on_bottom(true)
+        .focusable(false)
+        .focused(false)
+        .resizable(false)
+        .inner_size(LYRICS_SIZE.0, LYRICS_SIZE.1)
+        .visible(false)
+        .build()?;
+    if let Some(main) = main_display(app) {
+        let size = window.outer_size()?;
+        window.set_position(PhysicalPosition::new(
+            main.x + (main.width as i32 - size.width as i32) / 2,
+            main.y + main.height as i32 * 62 / 100 - size.height as i32 / 2,
+        ))?;
+    }
+    window.set_ignore_cursor_events(true)?;
+    window.show()
+}
+
+fn keep(app: &AppHandle, label: &str, wanted: bool, create: fn(&AppHandle) -> tauri::Result<()>) {
+    match (wanted, app.get_webview_window(label)) {
+        (true, None) => {
+            if let Err(error) = create(app) {
+                eprintln!("could not open {label}: {error}");
+            }
+        }
+        (false, Some(window)) => {
+            let _ = window.destroy();
+        }
+        _ => {}
+    }
+}
+
+/// Keeps the player and lyrics windows in line with the settings and the music.
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
         loop {
             let desk = crate::config(&app).desk;
             let has_song = app.state::<Player>().song().is_some();
-            let wanted = desk.player && !desk.clear && has_song;
-            match (wanted, app.get_webview_window(LABEL)) {
-                (true, None) => {
-                    if let Err(error) = create(&app) {
-                        eprintln!("could not open the player: {error}");
-                    }
-                }
-                (false, Some(window)) => {
-                    let _ = window.destroy();
-                }
-                _ => {}
-            }
+            let shown = !desk.clear && has_song;
+            keep(&app, LABEL, shown && desk.player, create);
+            let lyrics = shown && desk.lyrics && crate::lyrics::has_lyrics(&app);
+            keep(&app, LYRICS, lyrics, create_lyrics);
             thread::sleep(INTERVAL);
         }
     });
