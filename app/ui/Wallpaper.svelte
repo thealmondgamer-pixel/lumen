@@ -135,14 +135,15 @@
     height: 100%;
     object-fit: cover;
   }
-  /* Fills the screen like a cover photo: a 16:9 video, cut at the sides or top as needed. */
+  /* Fills the screen like a cover photo: a 16:9 video, cut at the edges as needed. */
   .youtube {
     position: absolute;
     top: 50%;
     left: 50%;
     width: max(100vw, 177.78vh);
     height: max(100vh, 56.25vw);
-    transform: translate(-50%, -50%);
+    /* Zoomed in a little, so YouTube's title, logo and side bars fall off the screen. */
+    transform: translate(-50%, -50%) scale(1.35);
     border: 0;
     pointer-events: none;
   }
