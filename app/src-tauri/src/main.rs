@@ -10,6 +10,7 @@ mod overlay;
 mod player;
 mod skins;
 mod tray;
+mod wallpaper;
 
 use config::{Config, Language, Store};
 use serde::Serialize;
@@ -91,7 +92,8 @@ fn main() {
             local::get_library,
             local::play_track,
             local::add_folders,
-            local::remove_folder
+            local::remove_folder,
+            wallpaper::get_scene
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -112,6 +114,7 @@ fn main() {
             player::start(app.handle().clone(), commands, bridge);
             lyrics::start(app.handle().clone());
             desk::start(app.handle().clone());
+            wallpaper::start(app.handle().clone());
             overlay::start(app.handle().clone());
             audio::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;

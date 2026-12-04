@@ -70,5 +70,11 @@
   "local.scanning": "Leyendo archivos…",
   "local.empty": "Aún no hay archivos de música.",
   "local.count": "canciones",
-  "local.more": "más sin mostrar"
+  "local.more": "más sin mostrar",
+  "desk.wallpaper": "Fondo animado detrás de los iconos",
+  "desk.videoFolder": "Videos musicales",
+  "desk.videoFolderDefault": "Vídeos\\Lumen",
+  "desk.videoFolderPick": "Elegir carpeta…",
+  "desk.videoHelp": "Pon aquí tus propios videos con el nombre del artista, como \"Daft Punk - One More Time.mp4\". Sin video, pasan portadas de álbumes.",
+  "desk.coversOnline": "Buscar portadas del artista en MusicBrainz (envía el nombre del artista)"
 }

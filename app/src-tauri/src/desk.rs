@@ -149,7 +149,12 @@ fn create_lyrics(app: &AppHandle) -> tauri::Result<()> {
     window.show()
 }
 
-fn keep(app: &AppHandle, label: &str, wanted: bool, create: fn(&AppHandle) -> tauri::Result<()>) {
+pub(crate) fn keep(
+    app: &AppHandle,
+    label: &str,
+    wanted: bool,
+    create: fn(&AppHandle) -> tauri::Result<()>,
+) {
     match (wanted, app.get_webview_window(label)) {
         (true, None) => {
             if let Err(error) = create(app) {

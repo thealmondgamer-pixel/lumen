@@ -70,5 +70,11 @@
   "local.scanning": "Reading files…",
   "local.empty": "No music files yet.",
   "local.count": "songs",
-  "local.more": "more not shown"
+  "local.more": "more not shown",
+  "desk.wallpaper": "Moving wallpaper behind the desktop icons",
+  "desk.videoFolder": "Music videos",
+  "desk.videoFolderDefault": "Videos\\Lumen",
+  "desk.videoFolderPick": "Choose folder…",
+  "desk.videoHelp": "Put your own video files here with the artist in the name, like \"Daft Punk - One More Time.mp4\". Without a video, album covers drift by.",
+  "desk.coversOnline": "Find the artist's album covers on MusicBrainz (sends the artist name)"
 }

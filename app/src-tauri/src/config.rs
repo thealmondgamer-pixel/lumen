@@ -105,6 +105,12 @@ pub struct Desk {
     pub player_place: Option<Place>,
     pub lyrics: bool,
     pub lyric_style: String,
+    /// The moving wallpaper behind the desktop icons. Off until the user turns it on.
+    pub wallpaper: bool,
+    /// Where to look for music videos. `None` means Videos/Lumen.
+    pub video_folder: Option<String>,
+    /// Find the artist's other album covers on MusicBrainz. Sends the artist name.
+    pub covers_online: bool,
 }
 
 impl Default for Desk {
@@ -116,6 +122,9 @@ impl Default for Desk {
             player_place: None,
             lyrics: true,
             lyric_style: "fade-up".into(),
+            wallpaper: false,
+            video_folder: None,
+            covers_online: true,
         }
     }
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Tray icon, settings window, saved settings, English and Spanish.
+- Moving wallpaper behind the desktop icons: your own music videos, or drifting album covers.
 - Plays music files from your folders (add with a button or by dropping a folder on settings), with covers and .lrc lyrics.
 - Shows the current song from Windows media info, or Spotify and Music on macOS.
 - Edge light on each display in album colors, with settings for size, glow, colors and each display.

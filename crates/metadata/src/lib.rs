@@ -1,7 +1,8 @@
-//! Song facts from open web services: lyrics from LRCLIB. Requests are polite and few.
+//! Song facts from open web services: lyrics from LRCLIB, album covers from MusicBrainz. Requests are polite and few.
 
 pub mod lrc;
 pub mod lrclib;
+pub mod musicbrainz;
 
 use std::{
     sync::{Mutex, PoisonError},

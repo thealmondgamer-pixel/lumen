@@ -41,6 +41,9 @@ export interface Desk {
   playerPlace: { display: string; x: number; y: number } | null;
   lyrics: boolean;
   lyricStyle: string;
+  wallpaper: boolean;
+  videoFolder: string | null;
+  coversOnline: boolean;
 }
 
 export interface SettingsState {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invoke } from '@tauri-apps/api/core';
+  import { open } from '@tauri-apps/plugin-dialog';
   import { onMount } from 'svelte';
   import type { Key, Language } from './i18n';
   import type { Config, Desk, Source } from './settings';
@@ -18,6 +19,11 @@
   onMount(() => void invoke<Skin[]>('get_skins').then((list) => (skins = list)));
 
   const change = (part: Partial<Desk>) => save({ ...config, desk: { ...config.desk, ...part } });
+
+  async function pickVideos() {
+    const folder = await open({ directory: true });
+    if (typeof folder === 'string') change({ videoFolder: folder });
+  }
 </script>
 
 <section>
@@ -63,9 +69,43 @@
       onchange={(e) => change({ clear: e.currentTarget.checked })}
     />
   </label>
+  <label>
+    <span>{tr('desk.wallpaper')}</span>
+    <input
+      type="checkbox"
+      checked={config.desk.wallpaper}
+      onchange={(e) => change({ wallpaper: e.currentTarget.checked })}
+    />
+  </label>
+  {#if config.desk.wallpaper}
+    <div class="videos">
+      <span>{tr('desk.videoFolder')}: {config.desk.videoFolder ?? tr('desk.videoFolderDefault')}</span>
+      <button onclick={pickVideos}>{tr('desk.videoFolderPick')}</button>
+    </div>
+    <small>{tr('desk.videoHelp')}</small>
+    <label>
+      <span>{tr('desk.coversOnline')}</span>
+      <input
+        type="checkbox"
+        checked={config.desk.coversOnline}
+        onchange={(e) => change({ coversOnline: e.currentTarget.checked })}
+      />
+    </label>
+  {/if}
 </section>
 
 <style>
+  .videos {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .videos span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .token {
     font:
       12px ui-monospace,

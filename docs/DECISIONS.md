@@ -36,3 +36,8 @@
 34. **The queue is the folder list in path order.** The song list in settings plays from any song, then goes on in order. A separate queue editor can come later.
 35. **Lyrics for a file: a `.lrc` file with the same name first, then lyrics in the tags, then LRCLIB.** Cover: the picture in the file, then `cover.jpg`, `cover.png`, `folder.jpg` or `front.jpg` in the same folder.
 36. **The light hears local files from Lumen's own process,** through the same process loopback as other apps.
+37. **The moving wallpaper is a window behind the desktop icons, never a change to the wallpaper setting.** On Windows it uses the Progman/WorkerW method. On newer Windows 11 the window is a layered child of Progman, just below the icons. Closing the window brings the user's wallpaper back by itself, even after a crash. Spike result on Windows 11 build 26300: works. The window must not be "always on bottom", or Windows puts it under the wallpaper layer. If the window cannot get behind the icons, it closes rather than hide them.
+38. **Every webview window is transparent.** WebView2 refuses a second setup in one app with "resource in use".
+39. **Videos come only from the user's own files,** in Videos/Lumen or a chosen folder, matched by artist name. They play muted, through Tauri's asset protocol, with each file allowed one by one. The YouTube player and the video picker dots are left for later.
+40. **Cover flow uses MusicBrainz and the Cover Art Archive.** One search per artist per run sends the artist name. Settings can turn it off. A failed search is not retried until the artist changes.
+41. **The wallpaper is off until the user turns it on.**
