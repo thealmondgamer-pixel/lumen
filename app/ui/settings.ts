@@ -25,6 +25,17 @@ export interface Config {
   light: LightConfig;
   displays: Record<string, DisplayMode>;
   mainDisplay: string | null;
+  source: Source;
+  desk: Desk;
+}
+
+export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';
+
+export interface Desk {
+  player: boolean;
+  skin: string;
+  clear: boolean;
+  playerPlace: { display: string; x: number; y: number } | null;
 }
 
 export interface SettingsState {

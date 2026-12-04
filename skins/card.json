@@ -1,0 +1,8 @@
+{
+  "id": "card",
+  "name": { "en": "Big card", "es": "Tarjeta grande" },
+  "layout": "card",
+  "width": 300,
+  "height": 420,
+  "vars": { "--panel": "rgba(18, 20, 26, 0.55)", "--text": "#f4efe6", "--accent": "#f2b45a", "--radius": "24px" }
+}

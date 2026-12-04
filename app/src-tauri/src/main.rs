@@ -2,9 +2,11 @@
 
 mod audio;
 mod config;
+mod desk;
 mod i18n;
 mod overlay;
 mod player;
+mod skins;
 mod tray;
 
 use config::{Config, Language, Store};
@@ -46,23 +48,26 @@ fn get_settings(app: AppHandle) -> SettingsState {
     }
 }
 
-/// Saves the settings and tells every window.
-#[tauri::command]
-fn set_config(app: AppHandle, config: Config) -> Result<(), String> {
-    let old = language(&app);
+/// Saves the settings and tells every window and the tray.
+pub(crate) fn save_config(app: &AppHandle, config: Config) -> Result<(), String> {
+    let old = language(app);
     app.state::<AppState>()
         .store()
         .save(config.cleaned())
         .map_err(|e| e.to_string())?;
-    if language(&app) != old {
-        tray::set_language(&app, language(&app)).map_err(|e| e.to_string())?;
-    }
+    tray::refresh(app, old != language(app)).map_err(|e| e.to_string())?;
     app.emit("settings", get_settings(app.clone()))
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn set_config(app: AppHandle, config: Config) -> Result<(), String> {
+    save_config(&app, config)
+}
+
 fn main() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             tray::open_settings(app)
         }))
@@ -73,15 +78,20 @@ fn main() {
             overlay::get_display_mode,
             player::get_song,
             player::get_art,
-            player::get_palette
+            player::get_palette,
+            player::control,
+            player::search,
+            skins::get_skins
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let path = app.path().app_config_dir()?.join("config.json");
             app.manage(AppState(Mutex::new(Store::open(path)?)));
-            app.manage(player::Player::default());
-            player::start(app.handle().clone());
+            let (player, commands) = player::Player::new();
+            app.manage(player);
+            player::start(app.handle().clone(), commands);
+            desk::start(app.handle().clone());
             overlay::start(app.handle().clone());
             audio::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;

@@ -1,7 +1,7 @@
 use crate::{config::Language, i18n::t};
 use tauri::{
     AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry,
-    menu::{Menu, MenuItem},
+    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
@@ -9,13 +9,31 @@ const ID: &str = "main";
 
 fn menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<Wry>> {
     let item = |id, key| MenuItem::with_id(app, id, t(language, key), true, None::<&str>);
+    let clear = crate::config(app).desk.clear;
     Menu::with_items(
         app,
         &[
+            &CheckMenuItem::with_id(
+                app,
+                "clear",
+                t(language, "tray.clearDesk"),
+                true,
+                clear,
+                None::<&str>,
+            )?,
+            &PredefinedMenuItem::separator(app)?,
             &item("settings", "tray.settings")?,
             &item("quit", "tray.quit")?,
         ],
     )
+}
+
+pub fn toggle_clear_desk(app: &AppHandle) {
+    let mut config = crate::config(app);
+    config.desk.clear = !config.desk.clear;
+    if let Err(error) = crate::save_config(app, config) {
+        eprintln!("could not change clear desk: {error}");
+    }
 }
 
 pub fn create(app: &AppHandle, language: Language) -> tauri::Result<()> {
@@ -30,6 +48,7 @@ pub fn create(app: &AppHandle, language: Language) -> tauri::Result<()> {
         .show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(|app, event| match event.id().as_ref() {
             "settings" => open_settings(app),
+            "clear" => toggle_clear_desk(app),
             "quit" => app.exit(0),
             _ => {}
         })
@@ -50,11 +69,13 @@ pub fn create(app: &AppHandle, language: Language) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn set_language(app: &AppHandle, language: Language) -> tauri::Result<()> {
+/// Rebuilds the tray menu after a settings change.
+pub fn refresh(app: &AppHandle, language_changed: bool) -> tauri::Result<()> {
+    let language = crate::language(app);
     if let Some(tray) = app.tray_by_id(ID) {
         tray.set_menu(Some(menu(app, language)?))?;
     }
-    if let Some(window) = app.get_webview_window("settings") {
+    if let (true, Some(window)) = (language_changed, app.get_webview_window("settings")) {
         window.set_title(t(language, "settings.title"))?;
     }
     Ok(())

@@ -1,0 +1,8 @@
+{
+  "id": "tile",
+  "name": { "en": "Cover tile", "es": "Mosaico de portada" },
+  "layout": "tile",
+  "width": 220,
+  "height": 220,
+  "vars": { "--panel": "rgba(0, 0, 0, 0.45)", "--text": "#ffffff", "--accent": "#f2b45a", "--radius": "18px" }
+}

@@ -20,3 +20,8 @@
 18. **Capture was tested with a test program, not with Spotify.** Spotify was muted during the test. `examples/selftest.rs` plays a 120 BPM kick at 1/500 volume to a virtual cable and captures it. It found 14 beats, 0.5 s apart, at 120 BPM.
 19. **macOS sound capture is not built.** A Core Audio process tap needs a real Mac to test. Until then, the light drifts at a steady speed on macOS.
 20. **Beats are at least 0.34 s apart.** The light can never flash more than 3 times a second. A beat must raise the low end by 20% of its loudness, which ignores the small wobble of a steady note.
+21. **The player window exists only while a music app has a song.** It sits under other windows. A song that has ended or paused still counts, so Play stays one click away.
+22. **Glass is the blurred album cover, not a system blur.** Window blur on Windows is always a rectangle, which does not suit the round dial skin.
+23. **Search opens the source's own search.** Spotify opens `spotify:search:...`, and the other sources open their web search page. Playing a search result straight away needs each service's account API, which needs a developer key and user sign-in. That is left for later.
+24. **The queue panel waits for local files (Phase 8).** Windows media info and AppleScript do not share a queue. Spotify's queue needs its account API.
+25. **Skins are JSON with a fixed layout list.** Rust checks every value, so a skin file cannot load a web page or add other CSS.

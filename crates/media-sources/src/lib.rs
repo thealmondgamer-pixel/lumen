@@ -44,9 +44,31 @@ pub enum Error {
     Json(#[from] serde_json::Error),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(tag = "type", content = "ms", rename_all = "camelCase")]
+pub enum Command {
+    PlayPause,
+    Next,
+    Previous,
+    /// Jump to this many milliseconds into the song.
+    Seek(u64),
+}
+
 pub trait MediaSource: Send {
     /// `None` means no music app is open.
     fn now_playing(&mut self) -> Result<Option<NowPlaying>, Error>;
+
+    /// Sends a button press to the app that `now_playing` last reported.
+    fn control(&mut self, command: Command) -> Result<(), Error>;
+
+    /// Follow only apps whose id contains one of these words. Empty means any app.
+    fn prefer(&mut self, apps: &[&'static str]);
+}
+
+/// True when `app_id` matches one of the words, or there are none.
+pub fn allowed(app_id: &str, apps: &[&str]) -> bool {
+    let id = app_id.to_lowercase();
+    apps.is_empty() || apps.iter().any(|app| id.contains(app))
 }
 
 /// The source for this computer.
@@ -57,4 +79,23 @@ pub fn system() -> Result<Box<dyn MediaSource>, Error> {
     return Ok(Box::new(macos::Scripting::default()));
     #[cfg(not(any(windows, target_os = "macos")))]
     Err(Error::Player("this system is not supported".into()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filters_apps() {
+        assert!(allowed("SpotifyAB.SpotifyMusic!Spotify", &["spotify"]));
+        assert!(!allowed("chrome", &["spotify", "applemusic"]));
+        assert!(allowed("chrome", &[]));
+    }
+
+    #[test]
+    fn reads_commands_from_the_ui() {
+        let read = |json| serde_json::from_str::<Command>(json).unwrap();
+        assert_eq!(read(r#"{"type":"playPause"}"#), Command::PlayPause);
+        assert_eq!(read(r#"{"type":"seek","ms":5000}"#), Command::Seek(5000));
+    }
 }

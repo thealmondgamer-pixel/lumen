@@ -1,0 +1,8 @@
+{
+  "id": "bar",
+  "name": { "en": "Slim bar", "es": "Barra fina" },
+  "layout": "bar",
+  "width": 420,
+  "height": 76,
+  "vars": { "--panel": "rgba(18, 20, 26, 0.62)", "--text": "#f4efe6", "--accent": "#7fd1c7", "--radius": "38px" }
+}

@@ -32,6 +32,75 @@ pub struct Config {
     /// `None` follows the computer's main display.
     #[serde(default)]
     pub main_display: Option<String>,
+    #[serde(default)]
+    pub source: Source,
+    #[serde(default)]
+    pub desk: Desk,
+}
+
+/// Which music Lumen follows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Source {
+    /// Whatever plays.
+    #[default]
+    Auto,
+    Spotify,
+    AppleMusic,
+    Browser,
+    Local,
+}
+
+impl Source {
+    /// Words found in the media app ids of this source.
+    pub fn apps(self) -> &'static [&'static str] {
+        match self {
+            Self::Auto => &[],
+            Self::Spotify => &["spotify"],
+            Self::AppleMusic => &["applemusic", "music"],
+            Self::Browser => &[
+                "chrome",
+                "msedge",
+                "firefox",
+                "308046b0af4a39cb",
+                "brave",
+                "opera",
+                "browser",
+            ],
+            Self::Local => &["lumen-local"],
+        }
+    }
+}
+
+/// Where a window was, so it opens there again.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Place {
+    pub display: String,
+    /// Physical pixels from the display's top-left corner.
+    pub x: i32,
+    pub y: i32,
+}
+
+/// The things on the desktop: player, lyrics and stickers.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Desk {
+    pub player: bool,
+    pub skin: String,
+    /// Hides everything on the desk but keeps the light.
+    pub clear: bool,
+    pub player_place: Option<Place>,
+}
+
+impl Default for Desk {
+    fn default() -> Self {
+        Self {
+            player: true,
+            skin: "card".into(),
+            clear: false,
+            player_place: None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -115,9 +184,21 @@ impl Light {
 impl Config {
     /// Keeps every value inside its allowed range.
     pub fn cleaned(self) -> Self {
+        let mut desk = self.desk;
+        // Skin names become file names, so keep them plain.
+        if desk.skin.is_empty()
+            || desk.skin.len() > 64
+            || !desk
+                .skin
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+        {
+            desk.skin = Desk::default().skin;
+        }
         Self {
             version: VERSION,
             light: self.light.cleaned(),
+            desk,
             ..self
         }
     }
@@ -131,6 +212,8 @@ impl Default for Config {
             light: Light::default(),
             displays: BTreeMap::new(),
             main_display: None,
+            source: Source::Auto,
+            desk: Desk::default(),
         }
     }
 }
@@ -243,6 +326,12 @@ mod tests {
         assert_eq!((light.glow, light.brightness), (300.0, 0.0));
         assert_eq!(light.gradient, Light::default().gradient);
         assert_eq!(light.thickness, Light::default().thickness);
+    }
+
+    #[test]
+    fn odd_skin_names_are_replaced() {
+        let (_folder, path) = file(r#"{"version":1,"desk":{"skin":"../../evil"}}"#);
+        assert_eq!(Store::open(path).unwrap().config.desk.skin, "card");
     }
 
     #[test]

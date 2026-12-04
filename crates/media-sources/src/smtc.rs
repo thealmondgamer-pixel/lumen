@@ -1,6 +1,6 @@
 //! Windows: reads the same media info that the Windows volume popup shows.
 
-use crate::{Error, MediaSource, NowPlaying};
+use crate::{Command, Error, MediaSource, NowPlaying, allowed};
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
@@ -30,6 +30,7 @@ impl From<windows::core::Error> for Error {
 
 pub struct Smtc {
     manager: Manager,
+    apps: Vec<&'static str>,
     last: Option<NowPlaying>,
     art_reads: u8,
 }
@@ -38,6 +39,7 @@ impl Smtc {
     pub fn new() -> Result<Self, Error> {
         Ok(Self {
             manager: Manager::RequestAsync()?.join()?,
+            apps: Vec::new(),
             last: None,
             art_reads: 0,
         })
@@ -50,6 +52,9 @@ impl Smtc {
             let Ok(id) = session.SourceAppUserModelId() else {
                 continue;
             };
+            if !allowed(&id.to_string(), &self.apps) {
+                continue;
+            }
             let score = score(&id.to_string(), is_playing(&session));
             if best.as_ref().is_none_or(|(old, _)| score > *old) {
                 best = Some((score, session));
@@ -105,6 +110,32 @@ impl MediaSource for Smtc {
         };
         self.last = song.clone();
         Ok(song)
+    }
+
+    fn control(&mut self, command: Command) -> Result<(), Error> {
+        let Some(session) = self.best_session()? else {
+            return Ok(());
+        };
+        let done = match command {
+            Command::PlayPause => session.TryTogglePlayPauseAsync()?.join()?,
+            Command::Next => session.TrySkipNextAsync()?.join()?,
+            Command::Previous => session.TrySkipPreviousAsync()?.join()?,
+            Command::Seek(ms) => {
+                let start = session.GetTimelineProperties()?.StartTime()?.Duration;
+                session
+                    .TryChangePlaybackPositionAsync(start + ms as i64 * TICKS_PER_MS)?
+                    .join()?
+            }
+        };
+        if done {
+            Ok(())
+        } else {
+            Err(Error::Player("the app did not accept the button".into()))
+        }
+    }
+
+    fn prefer(&mut self, apps: &[&'static str]) {
+        self.apps = apps.to_vec();
     }
 }
 

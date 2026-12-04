@@ -1,14 +1,19 @@
 //! Follows the music and holds the one shared copy of the current song.
 
-use media_sources::{MediaSource, NowPlaying, fake::Fake};
+use crate::config::Source;
+use media_sources::{Command, MediaSource, NowPlaying, fake::Fake};
 use palette::Rgb;
 use std::{
     path::PathBuf,
-    sync::{Mutex, MutexGuard, PoisonError},
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        mpsc::{self, Receiver, RecvTimeoutError, Sender},
+    },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tauri::{AppHandle, Emitter, Manager, ipc::Response};
+use tauri_plugin_opener::OpenerExt;
 
 // shortcut: asks once a second, switch to media events if idle CPU use becomes measurable.
 const INTERVAL: Duration = Duration::from_secs(1);
@@ -21,16 +26,27 @@ struct State {
     palette: Vec<Rgb>,
 }
 
-#[derive(Default)]
-pub struct Player(Mutex<State>);
+pub struct Player {
+    state: Mutex<State>,
+    commands: Mutex<Sender<Command>>,
+}
 
 impl Player {
+    pub fn new() -> (Self, Receiver<Command>) {
+        let (sender, receiver) = mpsc::channel();
+        let player = Self {
+            state: Mutex::default(),
+            commands: Mutex::new(sender),
+        };
+        (player, receiver)
+    }
+
     pub fn song(&self) -> Option<NowPlaying> {
         self.state().song.clone()
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn set(&self, song: Option<NowPlaying>) {
@@ -67,6 +83,52 @@ pub fn get_palette(app: AppHandle) -> Vec<Rgb> {
     app.state::<Player>().state().palette.clone()
 }
 
+/// A button press from a window.
+#[tauri::command]
+pub fn control(app: AppHandle, command: Command) -> Result<(), String> {
+    let player = app.state::<Player>();
+    let sender = player
+        .commands
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    sender.send(command).map_err(|e| e.to_string())
+}
+
+/// The web address that searches the chosen source.
+fn search_url(source: Source, query: &str) -> String {
+    let query = encode(query.trim());
+    match source {
+        Source::AppleMusic => format!("https://music.apple.com/search?term={query}"),
+        Source::Browser => format!("https://music.youtube.com/search?q={query}"),
+        // The Spotify app opens its own search for this address.
+        Source::Auto | Source::Spotify | Source::Local => format!("spotify:search:{query}"),
+    }
+}
+
+/// Percent-encodes everything except letters, digits and `-_.~`.
+fn encode(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Opens the source's search. Apps without a public play-by-search option show results instead.
+#[tauri::command]
+pub fn search(app: AppHandle, query: String) -> Result<(), String> {
+    if query.trim().is_empty() || query.len() > 500 {
+        return Err("search text is empty or too long".into());
+    }
+    let url = search_url(crate::config(&app).source, &query);
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 fn open_source() -> Result<Box<dyn MediaSource>, media_sources::Error> {
     match std::env::var_os("LUMEN_FAKE_SOURCE") {
         Some(path) => Ok(Box::new(Fake::open(&PathBuf::from(path))?)),
@@ -87,36 +149,56 @@ fn changed(old: Option<&NowPlaying>, new: Option<&NowPlaying>, passed_ms: u64) -
         || new.position_ms.abs_diff(expected) > SEEK_MS
 }
 
-pub fn start(app: AppHandle) {
+pub fn start(app: AppHandle, commands: Receiver<Command>) {
     thread::spawn(move || {
         let mut source: Option<Box<dyn MediaSource>> = None;
         let mut last_error = String::new();
         let mut announced: Option<NowPlaying> = None;
-        let mut announced_at = std::time::Instant::now();
+        let mut announced_at = Instant::now();
+        let mut report = |error: &dyn std::fmt::Display| {
+            let text = error.to_string();
+            if text != last_error {
+                eprintln!("{text}");
+                last_error = text;
+            }
+        };
         loop {
-            let result = match &mut source {
-                Some(source) => source.now_playing(),
-                None => open_source().and_then(|new| source.insert(new).now_playing()),
-            };
-            let song = result.unwrap_or_else(|error| {
-                let text = error.to_string();
-                if text != last_error {
-                    eprintln!("{text}");
-                    last_error = text;
+            if source.is_none() {
+                source = open_source().map_err(|e| report(&e)).ok();
+            }
+            let song = match source.as_mut() {
+                Some(source) => {
+                    source.prefer(crate::config(&app).source.apps());
+                    source.now_playing().unwrap_or_else(|error| {
+                        report(&error);
+                        None
+                    })
                 }
-                source = None;
-                None
-            });
+                None => None,
+            };
             app.state::<Player>().set(song.clone());
             let passed = announced_at.elapsed().as_millis() as u64;
             if changed(announced.as_ref(), song.as_ref(), passed) {
                 if let Err(error) = app.emit("song", &song) {
-                    eprintln!("could not announce the song: {error}");
+                    report(&error);
                 }
                 announced = song;
-                announced_at = std::time::Instant::now();
+                announced_at = Instant::now();
             }
-            thread::sleep(INTERVAL);
+            // A button press wakes the loop at once, so the new state shows quickly.
+            match commands.recv_timeout(INTERVAL) {
+                Ok(command) => {
+                    if let Some(source) = source.as_mut()
+                        && let Err(error) = source.control(command)
+                    {
+                        report(&error);
+                    }
+                    // Apps need a moment before they report the new state.
+                    thread::sleep(Duration::from_millis(150));
+                }
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => return,
+            }
         }
     });
 }
@@ -152,5 +234,18 @@ mod tests {
             ..old.clone()
         };
         assert!(changed(Some(&old), Some(&covered), 0));
+    }
+
+    #[test]
+    fn search_addresses_are_safe() {
+        assert_eq!(
+            search_url(Source::Spotify, " Bad Bunny & co "),
+            "spotify:search:Bad%20Bunny%20%26%20co"
+        );
+        assert_eq!(
+            search_url(Source::AppleMusic, "día?x=1"),
+            "https://music.apple.com/search?term=d%C3%ADa%3Fx%3D1"
+        );
+        assert!(search_url(Source::Browser, "a").starts_with("https://music.youtube.com/"));
     }
 }

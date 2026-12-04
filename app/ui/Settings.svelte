@@ -2,6 +2,7 @@
   import { invoke } from '@tauri-apps/api/core';
   import { onMount } from 'svelte';
   import { t, type Key, type Language } from './i18n';
+  import DeskSettings from './DeskSettings.svelte';
   import LightSettings from './LightSettings.svelte';
   import NowPlaying from './NowPlaying.svelte';
   import { followSettings, type Config, type SettingsState } from './settings';
@@ -41,6 +42,7 @@
   <NowPlaying {tr} />
   {#if settings}
     {@const config = settings.config}
+    <DeskSettings {config} {tr} {save} {language} />
     <LightSettings {config} {tr} {save} />
     <section>
       <label>

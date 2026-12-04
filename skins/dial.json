@@ -1,0 +1,8 @@
+{
+  "id": "dial",
+  "name": { "en": "Round dial", "es": "Dial redondo" },
+  "layout": "dial",
+  "width": 280,
+  "height": 280,
+  "vars": { "--panel": "rgba(12, 12, 16, 0.5)", "--text": "#ffffff", "--accent": "#e2664f", "--radius": "50%" }
+}

@@ -1,7 +1,7 @@
 //! macOS: asks Spotify and Music with AppleScript. It never opens a closed app.
 
-use crate::{Error, MediaSource, NowPlaying};
-use std::{process::Command, sync::Arc};
+use crate::{Command, Error, MediaSource, NowPlaying, allowed};
+use std::{process, sync::Arc};
 
 /// Separates fields. Song titles cannot contain it.
 const SEPARATOR: char = '\u{1f}';
@@ -31,7 +31,9 @@ const MUSIC_ART: &str =
     r#"tell application "Music" to return raw data of artwork 1 of current track"#;
 
 fn run(script: &str) -> Result<String, Error> {
-    let output = Command::new("osascript").args(["-e", script]).output()?;
+    let output = process::Command::new("osascript")
+        .args(["-e", script])
+        .output()?;
     if output.status.success() {
         Ok(String::from_utf8_lossy(&output.stdout).trim_end().into())
     } else {
@@ -78,7 +80,7 @@ fn download(url: &str) -> Option<Arc<[u8]>> {
     if !url.starts_with("https://") {
         return None;
     }
-    let output = Command::new("curl")
+    let output = process::Command::new("curl")
         .args([
             "-sSf",
             "--proto",
@@ -98,6 +100,18 @@ fn download(url: &str) -> Option<Arc<[u8]>> {
 #[derive(Default)]
 pub struct Scripting {
     last: Option<NowPlaying>,
+    apps: Vec<&'static str>,
+}
+
+/// The AppleScript for a button. `app` is "Spotify" or "Music".
+fn command_script(app: &str, command: Command) -> String {
+    let action = match command {
+        Command::PlayPause => "playpause".to_string(),
+        Command::Next => "next track".into(),
+        Command::Previous => "previous track".into(),
+        Command::Seek(ms) => format!("set player position to {}", ms as f64 / 1000.0),
+    };
+    format!("if application \"{app}\" is running then tell application \"{app}\" to {action}")
 }
 
 impl MediaSource for Scripting {
@@ -105,6 +119,9 @@ impl MediaSource for Scripting {
         let mut songs = Vec::new();
         let mut failure = None;
         for (id, script) in [("spotify", SPOTIFY), ("music", MUSIC)] {
+            if !allowed(id, &self.apps) {
+                continue;
+            }
             match run(script) {
                 Ok(text) => songs.extend(parse(&text, id)),
                 Err(error) => failure = Some(error),
@@ -122,6 +139,19 @@ impl MediaSource for Scripting {
         };
         self.last = Some(song.clone());
         Ok(Some(song))
+    }
+
+    fn control(&mut self, command: Command) -> Result<(), Error> {
+        let app = match self.last.as_ref().map(|s| s.source_id.as_str()) {
+            Some("music") => "Music",
+            Some(_) => "Spotify",
+            None => return Ok(()),
+        };
+        run(&command_script(app, command)).map(|_| ())
+    }
+
+    fn prefer(&mut self, apps: &[&'static str]) {
+        self.apps = apps.to_vec();
     }
 }
 
@@ -147,6 +177,15 @@ mod tests {
         assert!(song.is_playing);
         assert_eq!(url, "https://x/y");
         assert!(parse("", "spotify").is_none());
+    }
+
+    #[test]
+    fn writes_button_scripts() {
+        assert_eq!(
+            command_script("Music", Command::Seek(1500)),
+            r#"if application "Music" is running then tell application "Music" to set player position to 1.5"#
+        );
+        assert!(command_script("Spotify", Command::PlayPause).ends_with("to playpause"));
     }
 
     #[test]

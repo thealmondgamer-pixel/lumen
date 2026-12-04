@@ -1,6 +1,6 @@
 //! Replays a song list from a JSON file, so the UI works without a music app.
 
-use crate::{Error, MediaSource, NowPlaying};
+use crate::{Command, Error, MediaSource, NowPlaying};
 use serde::Deserialize;
 use std::{fs, path::Path, time::Instant};
 
@@ -34,7 +34,10 @@ struct Timeline {
 pub struct Fake {
     timeline: Timeline,
     total_ms: u64,
-    start: Instant,
+    /// Time already played before `resumed`.
+    played_ms: u64,
+    /// `None` while paused.
+    resumed: Option<Instant>,
 }
 
 impl Fake {
@@ -55,13 +58,39 @@ impl Fake {
         Ok(Self {
             timeline,
             total_ms,
-            start: Instant::now(),
+            played_ms: 0,
+            resumed: Some(Instant::now()),
         })
     }
 
     /// The recorded energy values. They repeat together with the songs.
     pub fn energy(&self) -> &[Energy] {
         &self.timeline.energy
+    }
+
+    fn elapsed(&self) -> u64 {
+        self.played_ms + self.resumed.map_or(0, |at| at.elapsed().as_millis() as u64)
+    }
+
+    /// Start time and length of the track playing at this time.
+    fn track_at(&self, elapsed_ms: u64) -> (u64, u64) {
+        let lap = elapsed_ms - elapsed_ms % self.total_ms;
+        let mut start = lap;
+        for track in &self.timeline.tracks {
+            let length = track.song.duration_ms + track.pause_ms;
+            if elapsed_ms < start + length {
+                return (start, length);
+            }
+            start += length;
+        }
+        (lap, self.total_ms)
+    }
+
+    fn jump(&mut self, to_ms: u64) {
+        self.played_ms = to_ms;
+        if self.resumed.is_some() {
+            self.resumed = Some(Instant::now());
+        }
     }
 
     pub fn at(&self, elapsed_ms: u64) -> NowPlaying {
@@ -84,9 +113,29 @@ impl Fake {
 
 impl MediaSource for Fake {
     fn now_playing(&mut self) -> Result<Option<NowPlaying>, Error> {
-        let elapsed = self.start.elapsed().as_millis() as u64;
-        Ok(Some(self.at(elapsed)))
+        let mut song = self.at(self.elapsed());
+        song.is_playing &= self.resumed.is_some();
+        Ok(Some(song))
     }
+
+    fn control(&mut self, command: Command) -> Result<(), Error> {
+        let now = self.elapsed();
+        let (start, length) = self.track_at(now);
+        match command {
+            Command::PlayPause => match self.resumed.take() {
+                Some(at) => self.played_ms += at.elapsed().as_millis() as u64,
+                None => self.resumed = Some(Instant::now()),
+            },
+            Command::Next => self.jump(start + length),
+            // Like most players: back to the start, or to the song before if near the start.
+            Command::Previous if now - start > 3_000 => self.jump(start),
+            Command::Previous => self.jump(self.track_at(start.saturating_sub(1)).0),
+            Command::Seek(ms) => self.jump(start + ms.min(length.saturating_sub(1))),
+        }
+        Ok(())
+    }
+
+    fn prefer(&mut self, _: &[&'static str]) {}
 }
 
 #[cfg(test)]
@@ -103,6 +152,23 @@ mod tests {
         assert_eq!(fake.at(23_000).title, "Canción del Río");
         assert_eq!(fake.at(fake.total_ms), fake.at(0));
         assert!(fake.energy().iter().any(|e| e.beat));
+    }
+
+    #[test]
+    fn buttons_work() {
+        let mut fake = Fake::parse(include_str!("../fixtures/demo.json")).unwrap();
+        fake.resumed = None;
+        fake.played_ms = 5_000;
+        assert!(!fake.now_playing().unwrap().unwrap().is_playing);
+        fake.control(Command::Seek(12_000)).unwrap();
+        assert_eq!(fake.elapsed(), 12_000);
+        fake.control(Command::Next).unwrap();
+        assert_eq!(fake.at(fake.elapsed()).title, "Canción del Río");
+        assert_eq!(fake.at(fake.elapsed()).position_ms, 0);
+        fake.control(Command::Previous).unwrap();
+        assert_eq!(fake.at(fake.elapsed()).title, "Paper Lanterns");
+        fake.control(Command::PlayPause).unwrap();
+        assert!(fake.now_playing().unwrap().unwrap().is_playing);
     }
 
     #[test]
