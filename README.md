@@ -4,8 +4,12 @@ An open-source music light for Windows and macOS. It glows around the edges of y
 
 - Works with Spotify, Apple Music, web players (with the browser extension) and your own music files.
 - A glass player and synced lyrics on your desktop, with skins and lyric styles you can make yourself.
-- An optional moving wallpaper made of your own music videos or album covers.
+- The Stage: a big clock, your recent songs, a cover flow of the artist's albums and a glass player bar.
+- Synced lyrics that pop in word by word.
+- An optional moving wallpaper: your own music videos, the song's YouTube video (with your own free key), or the blurred album cover.
 - Never records sound. No account, no tracking. See [PRIVACY.md](PRIVACY.md).
+
+**Download** the Windows installer from [Releases](../../releases/latest), then follow the **[tutorial](docs/TUTORIAL.md)**.
 
 Build on Windows: install Node 24, Rust, and the Visual Studio C++ tools, then run:
 
