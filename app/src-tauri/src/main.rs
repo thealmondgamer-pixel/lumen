@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod audio;
 mod config;
 mod i18n;
 mod overlay;
@@ -82,6 +83,7 @@ fn main() {
             app.manage(player::Player::default());
             player::start(app.handle().clone());
             overlay::start(app.handle().clone());
+            audio::start(app.handle().clone());
             tray::create(app.handle(), language(app.handle()))?;
             Ok(())
         })

@@ -16,3 +16,7 @@
 14. **Light windows are destroyed 8 seconds after music stops.** The light fades in 1.5 seconds, then stops drawing. With no windows, idle memory falls from about 224 MB to 6 MB.
 15. **Colors come from k-means in CIELAB on a 64 × 64 copy of the cover.** Colorful small areas count more than large gray ones. Dark colors are made lighter, because black cannot glow.
 16. **The settings window saves the whole settings object.** Rust checks every value and sends the result to all windows as a `settings` event.
+17. **Windows sound capture uses process loopback for the music app and its child processes.** If that app stays silent for 3 seconds while it plays, Lumen listens to the default speakers instead. Some per-app mixers make one-app capture silent.
+18. **Capture was tested with a test program, not with Spotify.** Spotify was muted during the test. `examples/selftest.rs` plays a 120 BPM kick at 1/500 volume to a virtual cable and captures it. It found 14 beats, 0.5 s apart, at 120 BPM.
+19. **macOS sound capture is not built.** A Core Audio process tap needs a real Mac to test. Until then, the light drifts at a steady speed on macOS.
+20. **Beats are at least 0.34 s apart.** The light can never flash more than 3 times a second. A beat must raise the low end by 20% of its loudness, which ignores the small wobble of a steady note.

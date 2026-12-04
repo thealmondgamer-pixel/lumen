@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { advance, colorsFor } from './motion';
+import { advance, colorsFor, STEADY, type Beat } from './motion';
 import { fromHex, toHex, type LightConfig } from './settings';
 
 const light: LightConfig = {
@@ -16,23 +16,27 @@ const light: LightConfig = {
   gradient: [[4, 5, 6]],
 };
 const start = { fade: 1, flow: 0, pulse: 0 };
+const kick: Beat = { ...STEADY, beat: 1 };
+const quiet: Beat = { ...STEADY, energy: 0.05 };
 
 test('a pause fades the light out in 1.5 seconds and stops the flow', () => {
   let state = start;
-  for (let i = 0; i < 91; i++) state = advance(state, 1 / 60, light, false, false, 0);
+  for (let i = 0; i < 91; i++) state = advance(state, 1 / 60, light, false, false, STEADY);
   expect(state.fade).toBe(0);
-  expect(advance(state, 1, light, false, false, 1).flow).toBe(state.flow);
+  expect(advance(state, 1, light, false, false, kick).flow).toBe(state.flow);
 });
 
 test('calm ignores the beat and moves slower', () => {
-  const calm = advance(start, 1, light, true, true, 1);
+  const calm = advance(start, 1, light, true, true, kick);
   expect(calm.pulse).toBe(0);
-  expect(calm.flow).toBeLessThan(advance(start, 1, light, true, false, 0).flow);
+  expect(calm.flow).toBeLessThan(advance(start, 1, light, true, false, STEADY).flow);
 });
 
-test('a beat makes the light flow faster', () => {
-  const quiet = advance(start, 1, light, true, false, 0);
-  expect(advance(start, 1, light, true, false, 1).flow).toBeGreaterThan(quiet.flow);
+test('beats push the light and quiet parts drift', () => {
+  const steady = advance(start, 1, light, true, false, STEADY);
+  expect(advance(start, 1, light, true, false, kick).flow).toBeGreaterThan(steady.flow);
+  expect(advance(start, 1, light, true, false, quiet).flow).toBeLessThan(steady.flow);
+  expect(advance(start, 1, { ...light, motion: 0 }, true, false, kick).pulse).toBe(0);
 });
 
 test('color modes', () => {
