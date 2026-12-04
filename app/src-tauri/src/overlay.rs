@@ -136,7 +136,9 @@ pub fn start(app: AppHandle) {
             if song.is_some_and(|song| song.is_playing) {
                 last_playing = Some(Instant::now());
             }
-            let want = if last_playing.is_some_and(|at| at.elapsed() < KEEP) {
+            let want = if last_playing.is_some_and(|at| at.elapsed() < KEEP)
+                && !crate::power::stepping_aside(&app)
+            {
                 wanted(&crate::config(&app), displays(&app))
             } else {
                 Vec::new()

@@ -32,9 +32,17 @@ export interface Config {
   localFolders: string[];
   shortcuts: Shortcuts;
   launchAtLogin: boolean;
+  power: Power;
 }
 
 export type Source = 'auto' | 'spotify' | 'appleMusic' | 'browser' | 'local';
+
+export interface Power {
+  optimized: boolean;
+  calmOnBattery: boolean;
+  stepAside: boolean;
+  debug: boolean;
+}
 
 export interface Shortcuts {
   playPause: string;

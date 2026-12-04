@@ -169,7 +169,10 @@ pub fn start(app: AppHandle) {
         loop {
             let desk_settings = crate::config(&app).desk;
             let song = app.state::<Player>().song();
-            let wanted = desk_settings.wallpaper && !desk_settings.clear && song.is_some();
+            let wanted = desk_settings.wallpaper
+                && !desk_settings.clear
+                && song.is_some()
+                && !crate::power::stepping_aside(&app);
             let now = song.map(|s| s.artist).unwrap_or_default();
             if wanted && now != artist {
                 artist = now;

@@ -51,6 +51,32 @@ pub struct Config {
     /// Off until the user turns it on.
     #[serde(default)]
     pub launch_at_login: bool,
+    #[serde(default)]
+    pub power: Power,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Power {
+    /// Draws the light at 30 frames a second with calm motion.
+    pub optimized: bool,
+    /// Uses the optimized drawing while on battery.
+    pub calm_on_battery: bool,
+    /// Hides the light and the desk while a full-screen app or game is in front.
+    pub step_aside: bool,
+    /// Shows frame rate, CPU, memory, source and beat on the light.
+    pub debug: bool,
+}
+
+impl Default for Power {
+    fn default() -> Self {
+        Self {
+            optimized: false,
+            calm_on_battery: true,
+            step_aside: true,
+            debug: false,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -278,6 +304,7 @@ impl Default for Config {
             local_folders: Vec::new(),
             shortcuts: Shortcuts::default(),
             launch_at_login: false,
+            power: Power::default(),
         }
     }
 }

@@ -8,6 +8,7 @@ mod local;
 mod lyrics;
 mod overlay;
 mod player;
+mod power;
 mod shortcuts;
 mod skins;
 mod tray;
@@ -100,7 +101,9 @@ fn main() {
             local::play_track,
             local::add_folders,
             local::remove_folder,
-            wallpaper::get_scene
+            wallpaper::get_scene,
+            power::get_power,
+            power::get_stats
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -117,6 +120,7 @@ fn main() {
             let bridge = media_sources::browser::Bridge::start(settings.browser_token)
                 .inspect_err(|e| eprintln!("browser extension bridge is off: {e}"))
                 .ok();
+            power::start(app.handle().clone());
             local::start(app.handle().clone());
             player::start(app.handle().clone(), commands, bridge);
             lyrics::start(app.handle().clone());

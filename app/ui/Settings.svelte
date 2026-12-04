@@ -7,6 +7,7 @@
   import LyricsSettings from './LyricsSettings.svelte';
   import LocalFiles from './LocalFiles.svelte';
   import ShortcutSettings from './ShortcutSettings.svelte';
+  import PowerSettings from './PowerSettings.svelte';
   import NowPlaying from './NowPlaying.svelte';
   import { followSettings, type Config, type SettingsState } from './settings';
 
@@ -49,6 +50,7 @@
     <LyricsSettings {config} {tr} {save} {language} />
     <LocalFiles {tr} />
     <ShortcutSettings {config} {tr} {save} />
+    <PowerSettings {config} {tr} {save} />
     <LightSettings {config} {tr} {save} />
     <section>
       <label>

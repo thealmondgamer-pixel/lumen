@@ -84,5 +84,10 @@
   "keys.previous": "Previous song",
   "keys.clearDesk": "Clear desk",
   "keys.off": "Off",
-  "keys.login": "Start Lumen when I sign in"
+  "keys.login": "Start Lumen when I sign in",
+  "power.heading": "Performance",
+  "power.optimized": "Save power: draw the light at 30 frames a second",
+  "power.calmOnBattery": "Save power on battery",
+  "power.stepAside": "Hide while a full-screen app or game is open",
+  "power.debug": "Show the debug panel on the light"
 }

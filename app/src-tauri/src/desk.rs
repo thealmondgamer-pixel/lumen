@@ -174,7 +174,7 @@ pub fn start(app: AppHandle) {
         loop {
             let desk = crate::config(&app).desk;
             let has_song = app.state::<Player>().song().is_some();
-            let shown = !desk.clear && has_song;
+            let shown = !desk.clear && has_song && !crate::power::stepping_aside(&app);
             keep(&app, LABEL, shown && desk.player, create);
             let lyrics = shown && desk.lyrics && crate::lyrics::has_lyrics(&app);
             keep(&app, LYRICS, lyrics, create_lyrics);

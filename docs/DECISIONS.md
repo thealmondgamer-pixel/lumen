@@ -45,3 +45,7 @@
 43. **Global shortcuts use Tauri's global-shortcut plugin.** Defaults: Ctrl+Alt+P, Ctrl+Alt+Right, Ctrl+Alt+Left, Ctrl+Alt+D. A key that another app already uses is skipped and logged, not fatal. (Ctrl+Alt+Space was taken on the test PC.)
 44. **Start at login uses Tauri's autostart plugin and is off by default.** Lumen changes it only when the user flips the setting.
 45. **Stickers are left for later.** They need their own design (files, placement, sizing). The rest of Phase 10 did not depend on them.
+46. **Full-screen apps are found with `SHQueryUserNotificationState`.** It reports games, full-screen apps and presentation mode, with no polling of other apps' windows. While one is in front, the light, desk and wallpaper close. macOS does not detect this yet.
+47. **Saving power means 30 frames a second and calm motion.** It is on all the time in optimized mode, and on battery by default.
+48. **The debug panel sits on the light and counts Lumen's web view processes too.** It shows frames per second, CPU, memory, the source and the beat. CPU and memory come from the sysinfo crate.
+49. **Memory measured on the test PC (2 displays at 1920×1080):** 239 MB in 6 processes with the light on, 63 MB in 2 processes when idle. Most of it is WebView2, which Lumen cannot shrink much. Windows close when the music stops, so idle use stays low.
