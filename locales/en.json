@@ -78,6 +78,8 @@
   "desk.videoFolderDefault": "Videos\\Lumen",
   "desk.videoFolderPick": "Choose folder…",
   "desk.videoHelp": "Put your own video files here with the artist in the name, like \"Daft Punk - One More Time.mp4\". Without a video, album covers drift by.",
+  "desk.youtubeKey": "YouTube API key for music videos",
+  "desk.youtubeHelp": "Optional. With your own free key from Google Cloud (YouTube Data API v3), Lumen finds each song's music video and plays it muted behind the desk. It sends the artist and song title to YouTube. Your own video files are used first.",
   "desk.coversOnline": "Find the artist's album covers on MusicBrainz (sends the artist name)",
   "keys.heading": "Shortcuts and startup",
   "keys.help": "Click a box, then press the keys. Backspace turns a shortcut off.",

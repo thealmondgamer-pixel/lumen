@@ -62,6 +62,7 @@ export interface Desk {
   wallpaper: boolean;
   videoFolder: string | null;
   coversOnline: boolean;
+  youtubeKey: string;
 }
 
 export interface SettingsState {

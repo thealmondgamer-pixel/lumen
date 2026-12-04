@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Music videos behind the desk: your own files first, then YouTube with your own free API key. Muted, in step with the song.
 - New default "Stage" player: a big clock, recently played songs, a cover flow and a glass player bar.
 - Tray icon, settings window, saved settings, English and Spanish.
 - Welcome and "What's new" in settings. Privacy, contributing, releasing and QA docs. Windows installer.

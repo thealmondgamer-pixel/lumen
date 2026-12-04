@@ -166,6 +166,9 @@ pub struct Desk {
     pub video_folder: Option<String>,
     /// Find the artist's other album covers on MusicBrainz. Sends the artist name.
     pub covers_online: bool,
+    /// The user's own YouTube Data API key. Empty means no YouTube videos.
+    /// When set, the artist and song title go to YouTube to find the music video.
+    pub youtube_key: String,
 }
 
 impl Default for Desk {
@@ -180,6 +183,7 @@ impl Default for Desk {
             wallpaper: false,
             video_folder: None,
             covers_online: true,
+            youtube_key: String::new(),
         }
     }
 }
@@ -272,6 +276,8 @@ impl Config {
                 && id.len() <= 64
                 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
         };
+        // A real key is about 40 plain characters.
+        desk.youtube_key = desk.youtube_key.trim().chars().take(100).collect();
         if !plain(&desk.skin) {
             desk.skin = Desk::default().skin;
         }

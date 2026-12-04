@@ -26,6 +26,8 @@ pub struct Scene {
     pub artist: String,
     /// Local video files. The page plays them in turn.
     pub videos: Vec<PathBuf>,
+    /// A YouTube video id, used when there is no local video. Empty when there is none.
+    pub youtube: String,
     /// Cover web addresses of the artist's albums.
     pub covers: Vec<String>,
 }
@@ -35,6 +37,8 @@ struct State {
     scene: Mutex<Scene>,
     /// Album covers by artist, so each artist is looked up once per run.
     covers: Mutex<HashMap<String, Vec<String>>>,
+    /// YouTube video ids by "artist - title", so each song is looked up once per run.
+    youtube: Mutex<HashMap<String, String>>,
 }
 
 #[tauri::command]
@@ -53,12 +57,14 @@ fn video_folder(app: &AppHandle) -> Option<PathBuf> {
     }
 }
 
-/// Videos whose file name has the artist's name in it, like "Daft Punk - One More Time.mp4".
-fn videos_for(folder: &Path, artist: &str) -> Vec<PathBuf> {
+/// Videos for the song. A file named after the song wins, like "Daft Punk - One More Time.mp4".
+/// Without one, every video with the artist's name in it plays.
+fn videos_for(folder: &Path, artist: &str, title: &str) -> Vec<PathBuf> {
     let artist = artist.trim().to_lowercase();
     if artist.is_empty() {
         return Vec::new();
     }
+    let title = title.trim().to_lowercase();
     let Ok(entries) = fs::read_dir(folder) else {
         return Vec::new();
     };
@@ -76,7 +82,51 @@ fn videos_for(folder: &Path, artist: &str) -> Vec<PathBuf> {
         })
         .collect();
     found.sort();
+    let named = |p: &PathBuf| {
+        !title.is_empty()
+            && p.file_stem()
+                .is_some_and(|s| s.to_string_lossy().to_lowercase().contains(&title))
+    };
+    if found.iter().any(named) {
+        found.retain(named);
+    }
     found
+}
+
+/// The song's music video on YouTube, if the user gave a key.
+fn youtube_for(app: &AppHandle, artist: &str, title: &str) -> String {
+    // For testing the player without a key.
+    if let Ok(id) = std::env::var("LUMEN_TEST_YOUTUBE") {
+        return id;
+    }
+    let key = crate::config(app).desk.youtube_key;
+    if key.is_empty() {
+        return String::new();
+    }
+    let state = app.state::<State>();
+    let song = format!("{} - {}", artist.trim(), title.trim()).to_lowercase();
+    if let Some(known) = state
+        .youtube
+        .lock()
+        .ok()
+        .and_then(|c| c.get(&song).cloned())
+    {
+        return known;
+    }
+    match metadata::youtube::music_video(&key, artist, title) {
+        Ok(found) => {
+            let id = found.unwrap_or_default();
+            if let Ok(mut all) = state.youtube.lock() {
+                all.insert(song, id.clone());
+            }
+            id
+        }
+        // Not saved, so a bad key or a lost connection is tried again with the next song.
+        Err(error) => {
+            eprintln!("could not find a music video: {error}");
+            String::new()
+        }
+    }
 }
 
 fn covers_for(app: &AppHandle, artist: &str) -> Vec<String> {
@@ -102,9 +152,14 @@ fn covers_for(app: &AppHandle, artist: &str) -> Vec<String> {
     }
 }
 
-/// Works out the scene for a new artist and lets the page play its videos.
-fn update_scene(app: &AppHandle, artist: &str) {
-    let videos = video_folder(app).map_or_else(Vec::new, |f| videos_for(&f, artist));
+/// Works out the scene for a new song and lets the page play its videos.
+fn update_scene(app: &AppHandle, artist: &str, title: &str) {
+    let videos = video_folder(app).map_or_else(Vec::new, |f| videos_for(&f, artist, title));
+    let youtube = if videos.is_empty() {
+        youtube_for(app, artist, title)
+    } else {
+        String::new()
+    };
     for video in &videos {
         if let Err(error) = app.asset_protocol_scope().allow_file(video) {
             eprintln!("could not allow a video: {error}");
@@ -113,6 +168,7 @@ fn update_scene(app: &AppHandle, artist: &str) {
     let scene = Scene {
         artist: artist.into(),
         videos,
+        youtube,
         covers: covers_for(app, artist),
     };
     if let Ok(mut current) = app.state::<State>().scene.lock() {
@@ -165,7 +221,7 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
 pub fn start(app: AppHandle) {
     app.manage(State::default());
     thread::spawn(move || {
-        let mut artist = String::new();
+        let mut playing = (String::new(), String::new());
         loop {
             let desk_settings = crate::config(&app).desk;
             let song = app.state::<Player>().song();
@@ -173,10 +229,10 @@ pub fn start(app: AppHandle) {
                 && !desk_settings.clear
                 && song.is_some()
                 && !crate::power::stepping_aside(&app);
-            let now = song.map(|s| s.artist).unwrap_or_default();
-            if wanted && now != artist {
-                artist = now;
-                update_scene(&app, &artist);
+            let now = song.map(|s| (s.artist, s.title)).unwrap_or_default();
+            if wanted && now != playing {
+                playing = now;
+                update_scene(&app, &playing.0, &playing.1);
             }
             desk::keep(&app, LABEL, wanted, create);
             thread::sleep(INTERVAL);
@@ -298,14 +354,18 @@ mod tests {
         ] {
             fs::write(dir.path().join(name), "").unwrap();
         }
-        let names: Vec<_> = videos_for(dir.path(), "Daft Punk")
-            .iter()
-            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
-            .collect();
+        let names = |title: &str| -> Vec<String> {
+            videos_for(dir.path(), "Daft Punk", title)
+                .iter()
+                .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+                .collect()
+        };
+        // A video named after the song wins. Otherwise all of the artist's videos play.
+        assert_eq!(names("One More Time"), ["Daft Punk - One More Time.mp4"]);
         assert_eq!(
-            names,
+            names("Around the World"),
             ["Daft Punk - One More Time.mp4", "daft punk live.WEBM"]
         );
-        assert!(videos_for(dir.path(), " ").is_empty());
+        assert!(videos_for(dir.path(), " ", "x").is_empty());
     }
 }

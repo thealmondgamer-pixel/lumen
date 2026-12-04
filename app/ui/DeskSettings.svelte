@@ -84,6 +84,19 @@
     </div>
     <small>{tr('desk.videoHelp')}</small>
     <label>
+      <span>{tr('desk.youtubeKey')}</span>
+      <input
+        class="token"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="100"
+        value={config.desk.youtubeKey}
+        onchange={(e) => change({ youtubeKey: e.currentTarget.value.trim() })}
+      />
+    </label>
+    <small>{tr('desk.youtubeHelp')}</small>
+    <label>
       <span>{tr('desk.coversOnline')}</span>
       <input
         type="checkbox"
