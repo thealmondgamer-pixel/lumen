@@ -62,5 +62,13 @@
   "lyrics.sooner": "Sooner",
   "lyrics.later": "Later",
   "lyrics.none": "No lyrics for this song",
-  "browser.token": "Browser extension pairing code"
+  "browser.token": "Browser extension pairing code",
+  "local.heading": "My music files",
+  "local.add": "Add folder…",
+  "local.drop": "Or drop a folder on this window.",
+  "local.remove": "Remove",
+  "local.scanning": "Reading files…",
+  "local.empty": "No music files yet.",
+  "local.count": "songs",
+  "local.more": "more not shown"
 }

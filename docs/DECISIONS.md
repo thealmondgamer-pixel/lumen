@@ -31,3 +31,8 @@
 29. **The browser extension talks to Lumen over a WebSocket on 127.0.0.1:47831.** Lumen accepts only extension pages (checked by the `Origin` header) that send the 32-character pairing code first. A web page cannot set that header, so websites cannot connect.
 30. **The extension reads `navigator.mediaSession` and the page's audio or video element, from a script in the page itself.** Next and previous click the site's own buttons. Those selectors are untested on the live sites and may need fixes.
 31. **With source set to Any app, the browser wins only when its tab plays and the system player does not.**
+32. **Local files play through rodio (with symphonia) and tags come from lofty.** Both are pure Rust, so there is nothing extra to install. Formats: mp3, flac, m4a/aac, ogg and wav.
+33. **The sound device opens at the first play and closes at the end of the list.** An idle Lumen holds no audio device.
+34. **The queue is the folder list in path order.** The song list in settings plays from any song, then goes on in order. A separate queue editor can come later.
+35. **Lyrics for a file: a `.lrc` file with the same name first, then lyrics in the tags, then LRCLIB.** Cover: the picture in the file, then `cover.jpg`, `cover.png`, `folder.jpg` or `front.jpg` in the same folder.
+36. **The light hears local files from Lumen's own process,** through the same process loopback as other apps.

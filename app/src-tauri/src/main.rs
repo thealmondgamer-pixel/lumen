@@ -4,6 +4,7 @@ mod audio;
 mod config;
 mod desk;
 mod i18n;
+mod local;
 mod lyrics;
 mod overlay;
 mod player;
@@ -69,6 +70,7 @@ fn set_config(app: AppHandle, config: Config) -> Result<(), String> {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             tray::open_settings(app)
         }))
@@ -85,7 +87,11 @@ fn main() {
             skins::get_skins,
             skins::get_lyric_styles,
             lyrics::get_lyrics,
-            lyrics::change_lyrics_offset
+            lyrics::change_lyrics_offset,
+            local::get_library,
+            local::play_track,
+            local::add_folders,
+            local::remove_folder
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -102,6 +108,7 @@ fn main() {
             let bridge = media_sources::browser::Bridge::start(settings.browser_token)
                 .inspect_err(|e| eprintln!("browser extension bridge is off: {e}"))
                 .ok();
+            local::start(app.handle().clone());
             player::start(app.handle().clone(), commands, bridge);
             lyrics::start(app.handle().clone());
             desk::start(app.handle().clone());

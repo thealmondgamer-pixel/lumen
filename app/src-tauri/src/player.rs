@@ -1,6 +1,6 @@
 //! Follows the music and holds the one shared copy of the current song.
 
-use crate::config::Source;
+use crate::{config::Source, local::Local};
 use media_sources::{Command, MediaSource, NowPlaying, browser::Bridge, fake::Fake};
 use palette::Rgb;
 use std::{
@@ -146,6 +146,11 @@ fn use_browser(source: Source, system: Option<&NowPlaying>, browser: Option<&Now
     }
 }
 
+/// The built-in player wins when chosen, or in Auto while it plays.
+fn use_local(source: Source, local: Option<&NowPlaying>) -> bool {
+    source == Source::Local || (source == Source::Auto && local.is_some_and(|s| s.is_playing))
+}
+
 /// True when the UI cannot work out the new state by itself.
 fn changed(old: Option<&NowPlaying>, new: Option<&NowPlaying>, passed_ms: u64) -> bool {
     let (Some(old), Some(new)) = (old, new) else {
@@ -178,7 +183,7 @@ pub fn start(app: AppHandle, commands: Receiver<Command>, bridge: Option<Bridge>
             }
             let chosen = crate::config(&app).source;
             let system = match source.as_mut() {
-                Some(source) if chosen != Source::Browser => {
+                Some(source) if !matches!(chosen, Source::Browser | Source::Local) => {
                     source.prefer(chosen.apps());
                     source.now_playing().unwrap_or_else(|error| {
                         report(&error);
@@ -189,7 +194,16 @@ pub fn start(app: AppHandle, commands: Receiver<Command>, bridge: Option<Bridge>
             };
             let browser = bridge.as_ref().and_then(Bridge::now_playing);
             let from_browser = use_browser(chosen, system.as_ref(), browser.as_ref());
-            let song = if from_browser { browser } else { system };
+            let local = app.state::<Local>();
+            let local_song = local.now_playing();
+            let from_local = use_local(chosen, local_song.as_ref());
+            let song = if from_local {
+                local_song
+            } else if from_browser {
+                browser
+            } else {
+                system
+            };
             app.state::<Player>().set(song.clone());
             let passed = announced_at.elapsed().as_millis() as u64;
             if changed(announced.as_ref(), song.as_ref(), passed) {
@@ -201,6 +215,10 @@ pub fn start(app: AppHandle, commands: Receiver<Command>, bridge: Option<Bridge>
             }
             // A button press wakes the loop at once, so the new state shows quickly.
             match commands.recv_timeout(INTERVAL) {
+                Ok(command) if from_local => {
+                    local.control(command);
+                    thread::sleep(Duration::from_millis(100));
+                }
                 Ok(command) if from_browser => {
                     if let Some(bridge) = &bridge {
                         bridge.control(command);
@@ -269,6 +287,10 @@ mod tests {
         assert!(use_browser(Source::Auto, None, Some(&off)));
         assert!(!use_browser(Source::Spotify, None, Some(&on)));
         assert!(!use_browser(Source::Browser, Some(&on), None));
+        assert!(use_local(Source::Local, Some(&off)));
+        assert!(use_local(Source::Auto, Some(&on)));
+        assert!(!use_local(Source::Auto, Some(&off)));
+        assert!(!use_local(Source::Spotify, Some(&on)));
     }
 
     #[test]

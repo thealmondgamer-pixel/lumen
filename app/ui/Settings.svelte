@@ -5,6 +5,7 @@
   import DeskSettings from './DeskSettings.svelte';
   import LightSettings from './LightSettings.svelte';
   import LyricsSettings from './LyricsSettings.svelte';
+  import LocalFiles from './LocalFiles.svelte';
   import NowPlaying from './NowPlaying.svelte';
   import { followSettings, type Config, type SettingsState } from './settings';
 
@@ -45,6 +46,7 @@
     {@const config = settings.config}
     <DeskSettings {config} {tr} {save} {language} />
     <LyricsSettings {config} {tr} {save} {language} />
+    <LocalFiles {tr} />
     <LightSettings {config} {tr} {save} />
     <section>
       <label>

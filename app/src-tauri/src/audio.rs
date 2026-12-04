@@ -19,6 +19,9 @@ const IDLE: Duration = Duration::from_millis(250);
 
 /// Where to listen first for this media session.
 fn first_target(source_id: &str) -> Target {
+    if source_id == crate::local::SOURCE_ID {
+        return Target::Process(std::process::id());
+    }
     audio_tap::process_file(source_id)
         .and_then(|file| audio_tap::find_process(&file))
         .map_or(Target::System, Target::Process)

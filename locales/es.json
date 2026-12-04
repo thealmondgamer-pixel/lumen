@@ -62,5 +62,13 @@
   "lyrics.sooner": "Antes",
   "lyrics.later": "Después",
   "lyrics.none": "No hay letra para esta canción",
-  "browser.token": "Código para la extensión del navegador"
+  "browser.token": "Código para la extensión del navegador",
+  "local.heading": "Mis archivos de música",
+  "local.add": "Añadir carpeta…",
+  "local.drop": "O suelta una carpeta en esta ventana.",
+  "local.remove": "Quitar",
+  "local.scanning": "Leyendo archivos…",
+  "local.empty": "Aún no hay archivos de música.",
+  "local.count": "canciones",
+  "local.more": "más sin mostrar"
 }

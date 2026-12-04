@@ -42,6 +42,9 @@ pub struct Config {
     /// The browser extension must send this to connect. Made on first start.
     #[serde(default)]
     pub browser_token: String,
+    /// Folders of music files for the local player.
+    #[serde(default)]
+    pub local_folders: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -211,8 +214,13 @@ impl Config {
         if !plain(&desk.lyric_style) {
             desk.lyric_style = Desk::default().lyric_style;
         }
+        let mut local_folders = self.local_folders;
+        let mut seen = std::collections::BTreeSet::new();
+        local_folders.retain(|f| !f.trim().is_empty() && seen.insert(f.clone()));
+        local_folders.truncate(50);
         Self {
             version: VERSION,
+            local_folders,
             light: self.light.cleaned(),
             desk,
             ..self
@@ -232,6 +240,7 @@ impl Default for Config {
             desk: Desk::default(),
             lyrics_online: true,
             browser_token: String::new(),
+            local_folders: Vec::new(),
         }
     }
 }
