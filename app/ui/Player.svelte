@@ -55,7 +55,15 @@
       });
   });
 
-  const time = $derived(now.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' }));
+  // Just the hours and minutes, like "2:30", with no AM or PM.
+  const time = $derived(
+    new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit' })
+      .formatToParts(now)
+      .filter((part) => part.type !== 'dayPeriod')
+      .map((part) => part.value)
+      .join('')
+      .trim(),
+  );
   const day = $derived(
     now.toLocaleDateString(language, { weekday: 'short', month: 'short', day: 'numeric' }),
   );
@@ -229,6 +237,7 @@
             class:middle={at === 0}
             style:--at={at}
             style:--far={Math.min(Math.abs(at), 3)}
+            style:--side={Math.sign(at)}
             style:z-index={10 - Math.abs(at)}
             onclick={() => (at === 0 ? press('playPause') : playAgain(p))}
             title={`${p.title} — ${p.artist}`}
@@ -240,7 +249,7 @@
             {:else}
               <span class="thumb"></span>
             {/if}
-            {#if at === 0}<span class="label"><b>{p.title}</b><small>{p.artist}</small></span>{/if}
+            <span class="label"><b>{p.title}</b><small>{p.artist}</small></span>
           </button>
         {:else}
           <div class="cover middle">{@render art('')}</div>
@@ -635,18 +644,28 @@
     pointer-events: none;
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
   }
-  .stage .day {
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    opacity: 0.85;
+  .stage {
+    font-family: 'Segoe UI Variable Text', 'SF Pro Text', system-ui, sans-serif;
   }
+  .stage .day {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 1;
+  }
+  /* Tall, thin, narrow numbers. Bahnschrift comes with Windows; the others are Mac fonts. */
   .stage .time {
-    font-size: 104px;
-    font-weight: 200;
-    line-height: 1;
-    background: linear-gradient(180deg, var(--text), var(--accent));
+    font-family: Bahnschrift, 'DIN Condensed', 'Avenir Next Condensed', sans-serif;
+    font-stretch: condensed;
+    font-variation-settings: 'wdth' 75;
+    font-weight: 300;
+    font-size: 132px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #f6c58d 0%, var(--accent) 55%, #9a5b2c 100%);
     background-clip: text;
     color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
     opacity: 1;
   }
   .recent {
@@ -656,7 +675,7 @@
     width: 230px;
     max-height: 330px;
     overflow: auto;
-    padding: 8px;
+    padding: 0 8px 8px;
     border-radius: 16px;
     background: var(--panel);
     backdrop-filter: blur(18px);
@@ -665,9 +684,19 @@
     flex-direction: column;
     gap: 2px;
   }
+  .recent {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  }
+  /* The heading stays at the top while the list scrolls. */
   .recent .heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 -8px;
+    padding: 10px 14px 6px;
     font-weight: 700;
-    padding: 2px 6px 6px;
+    background: rgba(14, 16, 22, 0.85);
   }
   .recent button {
     display: flex;
@@ -719,42 +748,49 @@
     height: 300px;
     perspective: 1000px;
   }
+  /* Glass cards fanned out from the middle: side cards turn steeply toward the centre and overlap. */
   .flow .cover {
     position: absolute;
     left: 50%;
-    top: 30px;
-    width: 180px;
-    height: 180px;
-    margin-left: -90px;
-    padding: 0;
+    top: 34px;
+    width: 160px;
+    margin-left: -80px;
+    padding: 7px 7px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
     border-radius: 14px;
-    transform: translateX(calc(var(--at) * 120px)) rotateY(calc(var(--at) * -28deg))
-      scale(calc(1 - var(--far) * 0.08));
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transform: translateX(calc(var(--at) * 92px + var(--side) * 46px)) translateZ(calc(var(--far) * -70px))
+      rotateY(calc(var(--side) * -48deg));
     transition: transform 0.5s ease;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   }
   .flow .cover.middle {
-    width: 210px;
-    height: 210px;
+    width: 196px;
     top: 10px;
-    margin-left: -105px;
+    margin-left: -98px;
     border-radius: 18px;
+    border-color: rgba(255, 255, 255, 0.3);
   }
   .flow .cover img,
   .flow .cover .thumb,
   .flow .cover .art {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1;
+    height: auto;
     object-fit: cover;
-    border-radius: inherit;
+    border-radius: 9px;
   }
   .flow .label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 10px);
     text-align: center;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    font-size: 11px;
+  }
+  .flow .middle .label {
+    font-size: 13px;
   }
   .dots {
     position: absolute;
