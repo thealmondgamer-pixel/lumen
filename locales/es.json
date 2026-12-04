@@ -80,7 +80,7 @@
   "desk.videoFolderPick": "Elegir carpeta…",
   "desk.videoHelp": "Pon aquí tus propios videos con el nombre del artista, como \"Daft Punk - One More Time.mp4\". Sin video, pasan portadas de álbumes.",
   "desk.youtubeKey": "Clave de la API de YouTube para videoclips",
-  "desk.youtubeHelp": "Opcional. Con tu propia clave gratis de Google Cloud (YouTube Data API v3), Lumen busca el videoclip de cada canción y lo reproduce sin sonido detrás del escritorio. Envía el artista y el título a YouTube. Primero se usan tus propios archivos de video.",
+  "desk.youtubeHelp": "Opcional. Con tu propia clave gratis de Google Cloud (YouTube Data API v3), Lumen busca el videoclip de cada canción y lo reproduce sin sonido detrás del escritorio mientras el reproductor Escenario está oculto (YouTube no permite tapar sus videos). Envía el artista y el título a YouTube. Primero se usan tus propios archivos de video.",
   "desk.coversOnline": "Buscar portadas del artista en MusicBrainz (envía el nombre del artista)",
   "keys.heading": "Atajos e inicio",
   "keys.help": "Haz clic en una casilla y pulsa las teclas. Retroceso desactiva el atajo.",

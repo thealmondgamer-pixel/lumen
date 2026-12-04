@@ -155,12 +155,13 @@ fn albums_for(app: &AppHandle, artist: &str) -> Vec<Album> {
 
 /// Works out the scene for a new song and sends it to the wallpaper and the player.
 /// Videos are looked up only while the wallpaper is on, so YouTube is not asked for nothing.
-fn update_scene(app: &AppHandle, artist: &str, title: &str, with_video: bool) {
+/// YouTube's rules forbid covering its player, so YouTube is used only while the stage is hidden.
+fn update_scene(app: &AppHandle, artist: &str, title: &str, with_video: bool, youtube_ok: bool) {
     let videos = match video_folder(app) {
         Some(folder) if with_video => videos_for(&folder, artist, title),
         _ => Vec::new(),
     };
-    let youtube = if with_video && videos.is_empty() {
+    let youtube = if with_video && youtube_ok && videos.is_empty() {
         youtube_for(app, artist, title)
     } else {
         String::new()
@@ -226,7 +227,7 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
 pub fn start(app: AppHandle) {
     app.manage(State::default());
     thread::spawn(move || {
-        let mut last = (String::new(), String::new(), false);
+        let mut last = (String::new(), String::new(), false, false);
         loop {
             let desk_settings = crate::config(&app).desk;
             let song = app.state::<Player>().song();
@@ -234,11 +235,12 @@ pub fn start(app: AppHandle) {
                 !desk_settings.clear && song.is_some() && !crate::power::stepping_aside(&app);
             let wanted = shown && desk_settings.wallpaper;
             let (artist, title) = song.map(|s| (s.artist, s.title)).unwrap_or_default();
-            // A new song, or the wallpaper just turned on, needs a new scene.
-            let now = (artist, title, wanted);
+            let stage = desk_settings.player && desk_settings.skin == "stage";
+            // A new song, the wallpaper turning on, or the stage showing or hiding needs a new scene.
+            let now = (artist, title, wanted, stage);
             if shown && now != last {
                 last = now;
-                update_scene(&app, &last.0, &last.1, wanted);
+                update_scene(&app, &last.0, &last.1, wanted, !stage);
             }
             desk::keep(&app, LABEL, wanted, create);
             thread::sleep(INTERVAL);
