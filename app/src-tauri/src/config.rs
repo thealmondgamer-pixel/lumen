@@ -172,7 +172,7 @@ impl Default for Desk {
     fn default() -> Self {
         Self {
             player: true,
-            skin: "card".into(),
+            skin: "stage".into(),
             clear: false,
             player_place: None,
             lyrics: true,
@@ -426,7 +426,7 @@ mod tests {
     #[test]
     fn odd_skin_names_are_replaced() {
         let (_folder, path) = file(r#"{"version":1,"desk":{"skin":"../../evil"}}"#);
-        assert_eq!(Store::open(path).unwrap().config.desk.skin, "card");
+        assert_eq!(Store::open(path).unwrap().config.desk.skin, "stage");
     }
 
     #[test]

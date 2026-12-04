@@ -3,6 +3,7 @@
   import { listen } from '@tauri-apps/api/event';
   import { onMount } from 'svelte';
   import { FollowSong } from './follow.svelte';
+  import { followSettings } from './settings';
 
   interface Scene {
     artist: string;
@@ -15,6 +16,8 @@
   let videoIndex = $state(0);
   let broken = $state<string[]>([]);
   let video = $state<HTMLVideoElement>();
+  // The stage player has its own cover flow, so the wallpaper then shows only the blurred cover.
+  let stage = $state(false);
 
   const videoSrc = $derived(
     scene.videos.length ? convertFileSrc(scene.videos[videoIndex % scene.videos.length] ?? '') : '',
@@ -32,6 +35,7 @@
 
   onMount(() => {
     follow = new FollowSong();
+    const stopSettings = followSettings((s) => (stage = s.config.desk.skin === 'stage'));
     void invoke<Scene>('get_scene').then((value) => (scene = value));
     const stop = listen<Scene>('scene', (e) => {
       scene = e.payload;
@@ -40,6 +44,7 @@
     return () => {
       follow?.stop();
       void stop.then((off) => off());
+      void stopSettings.then((off) => off());
     };
   });
 </script>
@@ -51,7 +56,7 @@
   {#if videoSrc}
     <!-- Muted: Lumen never plays a second copy of the sound. -->
     <video bind:this={video} src={videoSrc} muted playsinline onended={() => videoIndex++}></video>
-  {:else if covers.length || follow?.cover}
+  {:else if !stage && (covers.length || follow?.cover)}
     <div class="flow">
       <div class="row">
         {#each [0, 1] as copy (copy)}

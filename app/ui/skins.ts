@@ -3,7 +3,7 @@ import type { Language } from './i18n';
 export interface Skin {
   id: string;
   name: Record<string, string>;
-  layout: 'bar' | 'card' | 'dial' | 'tile';
+  layout: 'bar' | 'card' | 'dial' | 'tile' | 'stage';
   width: number;
   height: number;
   vars: Record<string, string>;

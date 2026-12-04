@@ -19,7 +19,7 @@ pub const LABEL: &str = "player";
 const INTERVAL: Duration = Duration::from_millis(500);
 /// Space between the player and the display edge, in physical pixels.
 const MARGIN: i32 = 48;
-/// The largest player skin. Windows start this big and the page shrinks them.
+/// The window size when the chosen skin cannot be found. The page then sets the real size.
 const START_SIZE: (f64, f64) = (360.0, 440.0);
 
 /// The display a place belongs to, if that display is still there and the place is on it.
@@ -67,6 +67,12 @@ pub fn main_display(app: &AppHandle) -> Option<Display> {
 }
 
 fn create(app: &AppHandle) -> tauri::Result<()> {
+    // Start at the skin's own size, so the window is placed on screen correctly.
+    let chosen = crate::config(app).desk.skin;
+    let (width, height) = crate::skins::get_skins(app.clone())
+        .into_iter()
+        .find(|s| s.id == chosen)
+        .map_or(START_SIZE, |s| (f64::from(s.width), f64::from(s.height)));
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("player.html".into()))
         .title("Lumen player")
         .transparent(true)
@@ -75,7 +81,7 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .always_on_bottom(true)
         .resizable(false)
-        .inner_size(START_SIZE.0, START_SIZE.1)
+        .inner_size(width, height)
         .visible(false)
         .build()?;
     let size = window.outer_size()?;
@@ -83,7 +89,19 @@ fn create(app: &AppHandle) -> tauri::Result<()> {
     let saved = crate::config(app).desk.player_place;
     let at = saved
         .and_then(|place| restore(&place, &all))
-        .or_else(|| main_display(app).map(|main| default_place(&main, size.width, size.height)));
+        .or_else(|| {
+            main_display(app).map(|main| {
+                // The stage is a whole scene, so it goes in the middle of the screen.
+                if chosen == "stage" {
+                    PhysicalPosition::new(
+                        main.x + (main.width as i32 - size.width as i32) / 2,
+                        main.y + (main.height as i32 - size.height as i32) / 2,
+                    )
+                } else {
+                    default_place(&main, size.width, size.height)
+                }
+            })
+        });
     if let Some(at) = at {
         window.set_position(at)?;
     }

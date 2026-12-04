@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs};
 use tauri::{AppHandle, Manager};
 
-const BUILT_IN: [&str; 4] = [
+const BUILT_IN: [&str; 5] = [
+    include_str!("../../../skins/stage.json"),
     include_str!("../../../skins/card.json"),
     include_str!("../../../skins/bar.json"),
     include_str!("../../../skins/dial.json"),
@@ -101,6 +102,8 @@ pub enum Layout {
     Card,
     Dial,
     Tile,
+    /// A big see-through scene: clock, recent songs, cover flow and a player bar.
+    Stage,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -126,7 +129,7 @@ fn safe_value(value: &str) -> bool {
 
 fn check(skin: Skin) -> Option<Skin> {
     let id_ok = plain_id(&skin.id);
-    let size_ok = (60..=800).contains(&skin.width) && (60..=800).contains(&skin.height);
+    let size_ok = (60..=1600).contains(&skin.width) && (60..=1000).contains(&skin.height);
     let vars_ok = skin
         .vars
         .iter()
@@ -162,7 +165,13 @@ mod tests {
     fn built_in_skins_are_valid_and_cover_every_layout() {
         let skins: Vec<_> = BUILT_IN.iter().filter_map(|json| parse(json)).collect();
         assert_eq!(skins.len(), BUILT_IN.len());
-        for layout in [Layout::Bar, Layout::Card, Layout::Dial, Layout::Tile] {
+        for layout in [
+            Layout::Bar,
+            Layout::Card,
+            Layout::Dial,
+            Layout::Tile,
+            Layout::Stage,
+        ] {
             assert!(skins.iter().any(|s| s.layout == layout));
         }
     }

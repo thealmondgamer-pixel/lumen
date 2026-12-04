@@ -4,6 +4,7 @@
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { onMount } from 'svelte';
   import { FollowSong } from './follow.svelte';
+  import { flowOffset, loadPlayed, remember, savePlayed, shrink, type Played } from './history';
   import { t, type Key } from './i18n';
   import { followSettings, type SettingsState } from './settings';
   import { skinName, skinStyle, type Skin } from './skins';
@@ -27,6 +28,8 @@
   let menu = $state<'' | 'source' | 'search'>('');
   let query = $state('');
   let error = $state('');
+  let played = $state<Played[]>(loadPlayed());
+  let now = $state(new Date());
 
   const language = $derived(settings?.resolvedLanguage ?? 'en');
   const tr = (key: Key) => t(language, key);
@@ -37,6 +40,28 @@
   $effect(() => {
     if (skin) void getCurrentWindow().setSize(new LogicalSize(skin.width, skin.height));
   });
+
+  // Each new song, and its cover once it loads, goes to the top of the recent list.
+  $effect(() => {
+    const title = song?.title;
+    const artist = song?.artist ?? '';
+    const cover = follow?.cover ?? '';
+    if (!title) return;
+    void shrink(cover)
+      .catch(() => '')
+      .then((small) => {
+        played = remember(played, { title, artist, cover: small });
+        savePlayed(played);
+      });
+  });
+
+  const time = $derived(now.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' }));
+  const day = $derived(
+    now.toLocaleDateString(language, { weekday: 'short', month: 'short', day: 'numeric' }),
+  );
+
+  /** Plays an old song again by searching for it in the current source. */
+  const playAgain = (p: Played) => run(() => invoke('search', { query: `${p.title} ${p.artist}`.trim() }));
 
   async function run(action: () => Promise<unknown>) {
     try {
@@ -76,7 +101,9 @@
     follow = new FollowSong();
     const stop = followSettings((next) => (settings = next));
     void invoke<Skin[]>('get_skins').then((list) => (skins = list));
+    const ticker = setInterval(() => (now = new Date()), 5000);
     return () => {
+      clearInterval(ticker);
       follow?.stop();
       void stop.then((off) => off());
     };
@@ -174,7 +201,66 @@
     {#if follow?.cover}<img class="glass" src={follow.cover} alt="" />{/if}
     <div class="tint" data-tauri-drag-region></div>
 
-    {#if skin.layout === 'tile'}
+    {#if skin.layout === 'stage'}
+      <div class="clock" data-tauri-drag-region>
+        <p class="day">{day}</p>
+        <p class="time">{time}</p>
+      </div>
+
+      <nav class="recent" aria-label={tr('player.recent')}>
+        <p class="heading">{tr('player.recent')}</p>
+        {#each played as p, i (p.title + p.artist)}
+          <button
+            class:now={i === 0}
+            onclick={() => (i === 0 ? press('playPause') : playAgain(p))}
+            title={i === 0 ? '' : tr('player.playAgain')}
+          >
+            {#if p.cover}<img src={p.cover} alt="" />{:else}<span class="thumb"></span>{/if}
+            <span class="words"><b>{p.title}</b><small>{p.artist}</small></span>
+          </button>
+        {/each}
+      </nav>
+
+      <div class="flow" data-tauri-drag-region>
+        {#each played.slice(0, 7) as p, i (p.title + p.artist)}
+          {@const at = flowOffset(i)}
+          <button
+            class="cover"
+            class:middle={at === 0}
+            style:--at={at}
+            style:--far={Math.min(Math.abs(at), 3)}
+            style:z-index={10 - Math.abs(at)}
+            onclick={() => (at === 0 ? press('playPause') : playAgain(p))}
+            title={`${p.title} — ${p.artist}`}
+          >
+            {#if i === 0 && follow?.cover}
+              <img src={follow.cover} alt={tr('song.cover')} />
+            {:else if p.cover}
+              <img src={p.cover} alt="" />
+            {:else}
+              <span class="thumb"></span>
+            {/if}
+            {#if at === 0}<span class="label"><b>{p.title}</b><small>{p.artist}</small></span>{/if}
+          </button>
+        {:else}
+          <div class="cover middle">{@render art('')}</div>
+        {/each}
+      </div>
+      <div class="dots" aria-hidden="true">
+        {#each played.slice(0, 7) as p, i (p.title + p.artist)}<span class:lit={i === 0}></span>{/each}
+      </div>
+
+      <div class="dock">
+        {@render controls()}
+        {@render art('small')}
+        <div class="text">
+          <p class="title">{song?.title ?? tr('player.nothing')}</p>
+          <p class="artist">{song?.artist ?? ''}{song?.album ? ` — ${song.album}` : ''}</p>
+          {@render progressBar()}
+        </div>
+        {@render tools()}
+      </div>
+    {:else if skin.layout === 'tile'}
       {@render art('fill')}
       <div class="overlay">
         <p class="title">{song?.title ?? tr('player.nothing')}</p>
@@ -203,7 +289,8 @@
       </div>
       {@render controls()}
     {/if}
-    {@render tools()}
+    <!-- The stage keeps its tools in its bar. -->
+    {#if skin.layout !== 'stage'}{@render tools()}{/if}
 
     {#if menu === 'source'}
       <div class="menu" role="menu">
@@ -525,6 +612,208 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  /* Stage: a see-through scene. Only the bar and the list are glass. */
+  .stage {
+    background: transparent;
+    display: block;
+  }
+  .stage > .glass,
+  .stage > .tint {
+    display: none;
+  }
+  /* Beats the shared `position: relative` rule above: every stage part has its own place. */
+  .player.stage > * {
+    position: absolute;
+  }
+  .stage .clock {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  }
+  .stage .day {
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+  }
+  .stage .time {
+    font-size: 104px;
+    font-weight: 200;
+    line-height: 1;
+    background: linear-gradient(180deg, var(--text), var(--accent));
+    background-clip: text;
+    color: transparent;
+    opacity: 1;
+  }
+  .recent {
+    position: absolute;
+    left: 16px;
+    top: 150px;
+    width: 230px;
+    max-height: 330px;
+    overflow: auto;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--panel);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .recent .heading {
+    font-weight: 700;
+    padding: 2px 6px 6px;
+  }
+  .recent button {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  .recent button.now {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .recent img,
+  .recent .thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    flex: none;
+    object-fit: cover;
+  }
+  .thumb {
+    display: block;
+    background: linear-gradient(135deg, var(--accent), #1c1d22);
+  }
+  .words,
+  .label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .words b,
+  .words small,
+  .label b,
+  .label small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .words small,
+  .label small {
+    opacity: 0.7;
+  }
+  .flow {
+    position: absolute;
+    left: 260px;
+    right: 20px;
+    top: 160px;
+    height: 300px;
+    perspective: 1000px;
+  }
+  .flow .cover {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    width: 180px;
+    height: 180px;
+    margin-left: -90px;
+    padding: 0;
+    border-radius: 14px;
+    transform: translateX(calc(var(--at) * 120px)) rotateY(calc(var(--at) * -28deg))
+      scale(calc(1 - var(--far) * 0.08));
+    transition: transform 0.5s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+  .flow .cover.middle {
+    width: 210px;
+    height: 210px;
+    top: 10px;
+    margin-left: -105px;
+    border-radius: 18px;
+  }
+  .flow .cover img,
+  .flow .cover .thumb,
+  .flow .cover .art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .flow .label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 10px);
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  .dots {
+    position: absolute;
+    top: 480px;
+    left: 260px;
+    right: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .dots .lit {
+    background: var(--accent);
+  }
+  .dock {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: 760px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  .dock .art.small {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    flex: none;
+  }
+  .dock .text {
+    flex: 1;
+    min-width: 0;
+  }
+  .dock .progress {
+    height: 4px;
+    margin: 6px 0 0;
+  }
+  .dock .tools {
+    position: static !important;
+  }
+  .stage .menu {
+    left: auto;
+    right: 30px;
+    bottom: 84px;
+    width: 280px;
+    max-height: 300px;
   }
   @media (prefers-reduced-motion: reduce) {
     * {

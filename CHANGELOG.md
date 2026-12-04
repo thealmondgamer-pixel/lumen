@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New default "Stage" player: a big clock, recently played songs, a cover flow and a glass player bar.
 - Tray icon, settings window, saved settings, English and Spanish.
 - Welcome and "What's new" in settings. Privacy, contributing, releasing and QA docs. Windows installer.
 - Power saving (30 fps, calm motion, on battery by default), hides for full-screen apps and games, debug panel.
